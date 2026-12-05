@@ -1,33 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-    <title>404 Not Found</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Page introuvable — Invader Mapper</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <style>
+        :root { color-scheme: dark; }
+        * { box-sizing: border-box; }
         body {
-            background-color: #000; /* Fond sombre */
-            color: #fff; /* Texte en blanc */
-            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 32px;
+            background: #181c1f;
+            color: #e0e0e0;
+            font-family: 'Nunito', Arial, sans-serif;
             text-align: center;
-            padding-top: 50px;
         }
-        img {
-            max-width: 80%;
-            height: auto;
+        img { width: 104px; height: 104px; }
+        .code {
+            margin: 0;
+            font-family: 'Tiny5', monospace;
+            font-size: 72px;
+            line-height: 1;
+            letter-spacing: 0.08em;
+            color: #ffa518;
         }
+        p { margin: 0; max-width: 420px; font-size: 17px; line-height: 1.55; color: #b9c0c6; }
         a {
-            color: #4CAF50; /* Couleur du lien */
+            margin-top: 8px;
+            padding: 11px 22px;
+            border: 2px solid #ffa518;
+            border-radius: 4px;
+            color: #ffa518;
+            font-weight: 700;
             text-decoration: none;
-            font-size: 20px;
+            transition: background .15s, color .15s;
         }
-        a:hover {
-            text-decoration: underline;
-        }
+        a:hover, a:focus { background: #ffa518; color: #181c1f; }
     </style>
 </head>
 <body>
-    <img src="/404.png" alt="Erreur 404">
-    <h1>Erreur 404</h1>
-    <p>Oups ! Il semble que cette page soit introuvable.</p>
-    <a href="/">Retour à l'accueil</a>
+    <img src="/img/invader_blanc.png" alt="">
+    <h1 class="code">404</h1>
+    <p>Cette page n'existe pas ou a été déplacée.</p>
+    <a href="/">Retour à la carte</a>
 </body>
 </html>

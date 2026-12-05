@@ -205,7 +205,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <div class="main-wrap " id="section-home">
 <div class="cover_1 overlay bg-light">
-<div class="img_bg" style="background-image: url(https://images.pexels.com/photos/2603464/pexels-photo-2603464.jpeg?auto=compress&cs=tinysrgb&dpr=3&h=750&w=1260); background-position: 50% -25px;" data-stellar-background-ratio="0.5">
+<div class="img_bg" style="background-image: url(/img/accueil.webp); background-position: 50% -25px;" data-stellar-background-ratio="0.5">
 <div id="vertical-center">
 <div class="row align-items-center justify-content-center text-center vertical-center">
 
