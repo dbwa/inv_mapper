@@ -686,6 +686,15 @@ error_reporting(E_ALL);
     background: #0f1a22;
 }
 
+/* Photos en cours de chargement : même hauteur pour éviter le saut du popup. */
+.invader-popup .popup-images--loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6d7f8c;
+}
+.invader-popup .popup-images--loading i { font-size: 22px; }
+
 .invader-popup .swiper,
 .invader-popup .swiper-slide {
     height: 100%;
@@ -1452,24 +1461,24 @@ error_reporting(E_ALL);
             + '<span class="info-value">' + escHtml(value) + '</span></div>';
     }
 
-    // Un seul gabarit pour les trois états : même photo, mêmes infos, seules les actions changent.
-    function buildInvaderPopup(feature, actionsHtml) {
-        var p = feature.properties;
-        var name = escHtml(p.name);
-        var images = [1, 2, 3].map(function (i) {
-            return { src: p['image' + i], date: p['image' + i + '_d'], credit: p['image' + i + '_c'] };
-        }).filter(function (img) {
-            return img.src && String(img.src).indexOf('None') === -1;
-        });
+    // Vignette de la photo (le popup fait ~190 px de haut) : l'original n'est
+    // chargé qu'au zoom.
+    function photoThumbUrl(src) {
+        var match = String(src).match(/(?:^|\/)(img_invader\/photos\/.*|img\/user_img\/.*)$/);
+        if (!match) return src;
+        return '/img_thumb.php?w=480&f=' + encodeURIComponent(match[1]);
+    }
 
+    // Galerie construite quand les photos arrivent de invader_photos.php.
+    function buildGalleryHtml(images, moreP, name) {
         var gallery = images.map(function (img, i) {
             return '<div class="swiper-slide">'
                 + '<button type="button" class="photo-zoom-open"'
                 + ' data-src="' + escHtml(img.src) + '"'
-                + ' data-alt="Photo ' + (i + 1) + ' de ' + name + '"'
+                + ' data-alt="Photo ' + (i + 1) + ' de ' + escHtml(name) + '"'
                 + ' onclick="event.stopPropagation(); openPhotoZoom(this.dataset.src, this.dataset.alt)"'
                 + ' title="Agrandir">'
-                + '<img src="' + escHtml(img.src) + '" alt="Photo ' + (i + 1) + ' de ' + name + '">'
+                + '<img src="' + escHtml(photoThumbUrl(img.src)) + '" alt="Photo ' + (i + 1) + ' de ' + escHtml(name) + '">'
                 + '</button>'
                 + '<div class="image-caption">'
                 + (img.date ? '<span class="image-date">' + escHtml(img.date) + '</span>' : '')
@@ -1477,23 +1486,60 @@ error_reporting(E_ALL);
                 + '</div></div>';
         }).join('');
 
-        if (p.more_p === true) {
+        if (moreP) {
             gallery += '<div class="swiper-slide upload-slide">'
-                + '<button type="button" class="upload-container" data-name="' + name + '"'
+                + '<button type="button" class="upload-container" data-name="' + escHtml(name) + '"'
                 + ' onclick="openUploadModal(this.dataset.name)">'
                 + '<i class="fa fa-camera" aria-hidden="true"></i>'
                 + '<span>Ajouter une photo</span><small>Partagez la vôtre</small>'
                 + '</button></div>';
         }
 
-        var slideCount = images.length + (p.more_p === true ? 1 : 0);
-        var galleryHtml = slideCount > 0
-            ? '<div class="popup-images' + (slideCount <= 1 ? ' single-image' : '') + '">'
-                + '<div class="swiper"><div class="swiper-wrapper">' + gallery + '</div>'
-                + '<div class="swiper-pagination"></div>'
-                + '<div class="swiper-button-prev"></div><div class="swiper-button-next"></div>'
-                + '</div></div>'
-            : '';
+        var slideCount = images.length + (moreP ? 1 : 0);
+        if (slideCount === 0) return '';
+        return '<div class="popup-images' + (slideCount <= 1 ? ' single-image' : '') + '">'
+            + '<div class="swiper"><div class="swiper-wrapper">' + gallery + '</div>'
+            + '<div class="swiper-pagination"></div>'
+            + '<div class="swiper-button-prev"></div><div class="swiper-button-next"></div>'
+            + '</div></div>';
+    }
+
+    function initPopupSwiper(container) {
+        var swiperEl = container.querySelector('.swiper');
+        if (!swiperEl) return;
+        new Swiper(swiperEl, {
+            loop: true,
+            pagination: { el: '.swiper-pagination', clickable: true },
+            navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }
+        });
+    }
+
+    // Les photos ne sont plus dans le geojson : on les demande à l'ouverture.
+    function loadPopupGallery(name, layer) {
+        fetch('/invader_photos.php?name=' + encodeURIComponent(name))
+            .then(function (response) {
+                if (!response.ok) throw new Error('photos HTTP ' + response.status);
+                return response.json();
+            })
+            .then(function (data) {
+                if (!layer.isPopupOpen()) return;
+                var popupEl = layer.getPopup().getElement();
+                var slot = popupEl ? popupEl.querySelector('.popup-gallery-slot') : null;
+                if (!slot) return;
+                slot.innerHTML = buildGalleryHtml(data.images || [], data.more_p === true, name);
+                initPopupSwiper(slot);
+            })
+            .catch(function () {
+                var popupEl = layer.isPopupOpen() ? layer.getPopup().getElement() : null;
+                var slot = popupEl ? popupEl.querySelector('.popup-gallery-slot') : null;
+                if (slot) slot.innerHTML = '';
+            });
+    }
+
+    // Un seul gabarit pour les trois états : mêmes infos, seules les actions changent.
+    function buildInvaderPopup(feature, actionsHtml) {
+        var p = feature.properties;
+        var name = escHtml(p.name);
 
         return '<div class="invader-popup">'
             + '<div class="invader-popup__head">'
@@ -1510,7 +1556,8 @@ error_reporting(E_ALL);
             + '<i class="fa fa-times" aria-hidden="true"></i></button>'
             + '</div>'
             + '</div>'
-            + galleryHtml
+            + '<div class="popup-gallery-slot"><div class="popup-images popup-images--loading">'
+            + '<i class="fa fa-spinner fa-spin" aria-hidden="true"></i></div></div>'
             + '<div class="info-section">'
             + popupInfoLine('fa-star', 'Points', p.points)
             + popupInfoLine('fa-flag', 'État', p.etat)
@@ -1550,6 +1597,10 @@ error_reporting(E_ALL);
             maxWidth: 340,
             autoPanPaddingTopLeft: [16, 16],
             autoPanPaddingBottomRight: [48, 16]
+        });
+
+        layer.on('popupopen', function () {
+            loadPopupGallery(feature.properties.name, layer);
         });
 
         if (feature.properties && feature.properties.name === ISS_INVADER_NAME) {
@@ -2087,9 +2138,6 @@ async function submitPhoto() {
 	};
 
 
-/*    var a_flasher =  <?php echo get_geojson_a_flasher();?> ;  //JSON.parse();
-    var L_a_fla = L.geoJSON(a_flasher, {onEachFeature: onEachFeature_a_flasher}).addTo(map);
-*/
     var a_flasher =  <?php echo get_geojson_a_flasher();?> ;  //JSON.parse();
     var L_a_fla = L.geoJSON(a_flasher, {onEachFeature: onEachFeature_a_flasher, pointToLayer: function (feature, latlng) {
         return L.marker(latlng, {icon : blueIcon }) ;
@@ -2100,8 +2148,7 @@ async function submitPhoto() {
     var L_deja_fla = L.geoJSON(deja_flashé, {
         onEachFeature: onEachFeature_deja_flasher,
         pointToLayer: function (feature, latlng) {
-            var isOfficiel = feature.properties.image2_c && 
-                             feature.properties.image2_c.toLowerCase() === 'invader spotter';
+            var isOfficiel = feature.properties.officiel === true;
             return L.circleMarker(latlng, isOfficiel ? geojsonMarkerOptions_flash_officiel : geojsonMarkerOptions_flash);
         }
     });
@@ -2205,26 +2252,6 @@ async function submitPhoto() {
 
 
     var attrib = map.attributionControl.addAttribution('Carte d\'invasion; v0.4.1 2026');
-    
-    map.on('popupopen', function(e) {
-        const popup = e.popup;
-        const container = popup.getElement();
-        
-        if (container.querySelector('.swiper')) {
-            new Swiper(container.querySelector('.swiper'), {
-                loop: true,
-                pagination: {
-                    el: '.swiper-pagination',
-                    clickable: true
-                },
-                navigation: {
-                    nextEl: '.swiper-button-next',
-                    prevEl: '.swiper-button-prev'
-                }
-            });
-        }
-    
-    });
     
     map.on('popupclose', function(e) {
         e.popup.options.autoPan = true;

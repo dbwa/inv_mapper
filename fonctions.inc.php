@@ -429,15 +429,11 @@ function get_geojson_a_flasher()
             et.points,
             et.etat,
             et.last_maj,
-            -- replace(et.image1, 'https://www.invader-spotter.art/', './img_invader/')) as image1, 
-            -- replace(et.image2, 'https://www.invader-spotter.art/', './img_invader/')) as image2,  
-            -- replace(et.image3, 'https://www.invader-spotter.art/', './img_invader/')) as image3
-            CONCAT('./img_invader/', et.image1) as image1, 
-            CONCAT('./img_invader/', et.image2) as image2, 
-            CONCAT('./img_invader/', et.image3) as image3
+            up.inv_name IS NOT NULL AS has_photo
             FROM positions AS pos
             LEFT JOIN etat AS et ON et.inv_name = pos.inv_name
-            LEFT JOIN modif_state_user AS uf2 ON uf2.inv_name = pos.inv_name AND uf2.user_name = ?,
+            LEFT JOIN modif_state_user AS uf2 ON uf2.inv_name = pos.inv_name AND uf2.user_name = ?
+            LEFT JOIN (SELECT DISTINCT inv_name FROM user_photos WHERE validated = 1) up ON up.inv_name = pos.inv_name,
             (SELECT @rownum := 0) r
             WHERE
             pos.lat IS NOT NULL
@@ -457,52 +453,10 @@ select
     '\"points\":\"', f.points, '\",',
     '\"etat\":\"', f.etat, '\",',
     '\"last_maj\":\"', f.last_maj, '\",',
-    -- Images utilisateur en priorité, sinon image par défaut
-    '\"image1\":\"', f.image1, '\",',
-    '\"image1_d\":\"',  '', '\",',
-    '\"image1_c\":\"', 'invader spotter', '\",',
-    '\"image2\":\"', COALESCE(up.photo1_path, f.image2), '\",',
-    '\"image2_d\":\"', COALESCE(up.photo1_date, ''), '\",',
-    '\"image2_c\":\"', COALESCE(up.photo1_credit, 'invader spotter'), '\",',
-    '\"image3\":\"', COALESCE(up.photo2_path, f.image3), '\",',
-    '\"image3_d\":\"', COALESCE(up.photo2_date, ''), '\",',
-    '\"image3_c\":\"', COALESCE(up.photo2_credit, 'invader spotter'), '\",',
-    '\"image4\":\"', COALESCE(up.photo3_path, f.image3), '\",',
-    '\"image4_d\":\"', COALESCE(up.photo3_date, ''), '\",',
-    '\"image4_c\":\"', COALESCE(up.photo3_credit, ''), '\",',
-    
-    '\"more_p\":', IF(IFNULL(up.nb_valid_photos, 0) < 3 OR IFNULL(up.oldest_photo, '1900-01-01') < DATE_SUB(NOW(), INTERVAL 2 YEAR), 'true','false'),
+    '\"officiel\":', IF(f.has_photo, 'false', 'true'),
     '}},'
   ) AS feature
 from liste_a_flasher f
-left join (
-    select 
-      inv_name,
-      MAX(CASE WHEN rn = 1 THEN photo_path END) as photo1_path,
-      MAX(CASE WHEN rn = 1 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo1_date,
-      MAX(CASE WHEN rn = 1 AND credit = 1 THEN login ELSE '' END) as photo1_credit,
-      MAX(CASE WHEN rn = 2 THEN photo_path END) as photo2_path,
-      MAX(CASE WHEN rn = 2 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo2_date,
-      MAX(CASE WHEN rn = 2 AND credit = 1 THEN login ELSE '' END) as photo2_credit,
-      MAX(CASE WHEN rn = 3 THEN photo_path END) as photo3_path,
-      MAX(CASE WHEN rn = 3 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo3_date,
-      MAX(CASE WHEN rn = 3 AND credit = 1 THEN login ELSE '' END) as photo3_credit,
-      COUNT(*) as nb_valid_photos,
-      MIN(upload_date) as oldest_photo
-    from (
-      select 
-        inv_name, 
-        photo_path, 
-        upload_date,
-        credit,
-        login,
-        ROW_NUMBER() OVER (PARTITION BY inv_name ORDER BY upload_date DESC) as rn
-      from user_photos
-      where validated = 1
-    ) t
-    where rn <= 3
-    group by inv_name
-) up on up.inv_name = f.inv_name
             "
             ;
         $stmt = $pdo->prepare($query);
@@ -541,11 +495,10 @@ function get_geojson_deja_flashe() {
       et.points,
       et.etat,  
       et.last_maj,
-      CONCAT('./img_invader/', et.image1) as image1, 
-      CONCAT('./img_invader/', et.image2) as image2, 
-      CONCAT('./img_invader/', et.image3) as image3
+      up.inv_name IS NOT NULL AS has_photo
       FROM positions as pos
       LEFT JOIN etat as et ON (et.inv_name = pos.inv_name)
+      LEFT JOIN (SELECT DISTINCT inv_name FROM user_photos WHERE validated = 1) up ON up.inv_name = pos.inv_name
       CROSS JOIN (SELECT @rownum:=0) r
       WHERE 
       pos.lat IS NOT NULL 
@@ -560,52 +513,10 @@ select
     '\"points\":\"', f.points, '\",',
     '\"etat\":\"', f.etat, '\",',
     '\"last_maj\":\"', f.last_maj, '\",',
-    -- Images utilisateur en priorité, sinon image par défaut
-    '\"image1\":\"', f.image1, '\",',
-    '\"image1_d\":\"',  '', '\",',
-    '\"image1_c\":\"', 'invader spotter', '\",',
-    '\"image2\":\"', COALESCE(up.photo1_path, f.image2), '\",',
-    '\"image2_d\":\"', COALESCE(up.photo1_date, ''), '\",',
-    '\"image2_c\":\"', COALESCE(up.photo1_credit, 'invader spotter'), '\",',
-    '\"image3\":\"', COALESCE(up.photo2_path, f.image3), '\",',
-    '\"image3_d\":\"', COALESCE(up.photo2_date, ''), '\",',
-    '\"image3_c\":\"', COALESCE(up.photo2_credit, 'invader spotter'), '\",',
-    '\"image4\":\"', COALESCE(up.photo3_path, f.image3), '\",',
-    '\"image4_d\":\"', COALESCE(up.photo3_date, ''), '\",',
-    '\"image4_c\":\"', COALESCE(up.photo3_credit, ''), '\",',
-    
-    '\"more_p\":', IF(IFNULL(up.nb_valid_photos, 0) < 3 OR IFNULL(up.oldest_photo, '1900-01-01') < DATE_SUB(NOW(), INTERVAL 2 YEAR), 'true','false'),
+    '\"officiel\":', IF(f.has_photo, 'false', 'true'),
     '}},'
   ) AS feature
 from liste_a_flasher f
-left join (
-    select 
-      inv_name,
-      MAX(CASE WHEN rn = 1 THEN photo_path END) as photo1_path,
-      MAX(CASE WHEN rn = 1 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo1_date,
-      MAX(CASE WHEN rn = 1 AND credit = 1 THEN login ELSE '' END) as photo1_credit,
-      MAX(CASE WHEN rn = 2 THEN photo_path END) as photo2_path,
-      MAX(CASE WHEN rn = 2 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo2_date,
-      MAX(CASE WHEN rn = 2 AND credit = 1 THEN login ELSE '' END) as photo2_credit,
-      MAX(CASE WHEN rn = 3 THEN photo_path END) as photo3_path,
-      MAX(CASE WHEN rn = 3 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo3_date,
-      MAX(CASE WHEN rn = 3 AND credit = 1 THEN login ELSE '' END) as photo3_credit,
-      COUNT(*) as nb_valid_photos,
-      MIN(upload_date) as oldest_photo
-    from (
-      select 
-        inv_name, 
-        photo_path, 
-        upload_date,
-        credit,
-        login,
-        ROW_NUMBER() OVER (PARTITION BY inv_name ORDER BY upload_date DESC) as rn
-      from user_photos
-      where validated = 1
-    ) t
-    where rn <= 3
-    group by inv_name
-) up on up.inv_name = f.inv_name
             "
             ;
         $stmt = $pdo->prepare($query);
@@ -640,12 +551,11 @@ with liste_a_flasher as (
     et.points,
     et.etat,
     et.last_maj,
-    CONCAT('./img_invader/', et.image1) as image1, 
-    CONCAT('./img_invader/', et.image2) as image2, 
-    CONCAT('./img_invader/', et.image3) as image3
+    up.inv_name IS NOT NULL AS has_photo
     from positions as pos
     left join etat as et on (et.inv_name = pos.inv_name)
-    left join modif_state_user as uf2  on (uf2.inv_name = pos.inv_name  and uf2.user_name=?),
+    left join modif_state_user as uf2  on (uf2.inv_name = pos.inv_name  and uf2.user_name=?)
+    left join (select distinct inv_name from user_photos where validated = 1) up on up.inv_name = pos.inv_name,
     (select @row_number := 0) as r
     where 
     pos.lat is not null 
@@ -661,52 +571,10 @@ select
     '\"points\":\"', f.points, '\",',
     '\"etat\":\"', f.etat, '\",',
     '\"last_maj\":\"', f.last_maj, '\",',
-    -- Images utilisateur en priorité, sinon image par défaut
-    '\"image1\":\"', f.image1, '\",',
-    '\"image1_d\":\"',  '', '\",',
-    '\"image1_c\":\"', 'invader spotter', '\",',
-    '\"image2\":\"', COALESCE(up.photo1_path, f.image2), '\",',
-    '\"image2_d\":\"', COALESCE(up.photo1_date, ''), '\",',
-    '\"image2_c\":\"', COALESCE(up.photo1_credit, 'invader spotter'), '\",',
-    '\"image3\":\"', COALESCE(up.photo2_path, f.image3), '\",',
-    '\"image3_d\":\"', COALESCE(up.photo2_date, ''), '\",',
-    '\"image3_c\":\"', COALESCE(up.photo2_credit, 'invader spotter'), '\",',
-    '\"image4\":\"', COALESCE(up.photo3_path, f.image3), '\",',
-    '\"image4_d\":\"', COALESCE(up.photo3_date, ''), '\",',
-    '\"image4_c\":\"', COALESCE(up.photo3_credit, ''), '\",',
-    
-    '\"more_p\":', IF(IFNULL(up.nb_valid_photos, 0) < 3 OR IFNULL(up.oldest_photo, '1900-01-01') < DATE_SUB(NOW(), INTERVAL 2 YEAR), 'true','false'),
+    '\"officiel\":', IF(f.has_photo, 'false', 'true'),
     '}},'
   ) AS feature
 from liste_a_flasher f
-left join (
-    select 
-      inv_name,
-      MAX(CASE WHEN rn = 1 THEN photo_path END) as photo1_path,
-      MAX(CASE WHEN rn = 1 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo1_date,
-      MAX(CASE WHEN rn = 1 AND credit = 1 THEN login ELSE '' END) as photo1_credit,
-      MAX(CASE WHEN rn = 2 THEN photo_path END) as photo2_path,
-      MAX(CASE WHEN rn = 2 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo2_date,
-      MAX(CASE WHEN rn = 2 AND credit = 1 THEN login ELSE '' END) as photo2_credit,
-      MAX(CASE WHEN rn = 3 THEN photo_path END) as photo3_path,
-      MAX(CASE WHEN rn = 3 THEN DATE_FORMAT(upload_date, '%Y-%m-%d') END) as photo3_date,
-      MAX(CASE WHEN rn = 3 AND credit = 1 THEN login ELSE '' END) as photo3_credit,
-      COUNT(*) as nb_valid_photos,
-      MIN(upload_date) as oldest_photo
-    from (
-      select 
-        inv_name, 
-        photo_path, 
-        upload_date,
-        credit,
-        login,
-        ROW_NUMBER() OVER (PARTITION BY inv_name ORDER BY upload_date DESC) as rn
-      from user_photos
-      where validated = 1
-    ) t
-    where rn <= 3
-    group by inv_name
-) up on up.inv_name = f.inv_name
         
         
         
