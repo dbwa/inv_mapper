@@ -315,11 +315,8 @@ if (isset($_GET['lng'])) $lng = $_GET['lng'];
 <div class="img_bg" style="background-image: url(/img/accueil.webp); background-position: 50% 0px;" data-stellar-background-ratio="0.5">
 <div id="vertical-center">
 <div class="row align-items-center justify-content-center text-center vertical-center">
-<div style="display:inline-block;background:rgba(24,28,31,0.8);padding:24px 28px;border-radius:8px">
-<h1 class="heading" style="margin:0 0 12px">Bienvenue sur Invader Mapper</h1>
-<p style="color:#e0e0e0;max-width:600px;margin:0">Retrouvez les mosaïques d'Invader sur une carte interactive : celles que vous avez flashées, celles qui ont été détruites et celles qu'il reste à trouver. Créez un compte pour enregistrer votre progression.</p>
-</div>
-<p style="margin-top:24px"><a href="adherent.php" class="smoothscroll btn btn-outline-white px-5 py-3">Se connecter</a></p>
+<h1 class="heading">Bienvenue sur Invader Mapper</h1>
+<p><a href="adherent.php" class="smoothscroll btn btn-outline-white px-5 py-3">Se connecter</a></p>
 <p><a href="register.php" class="smoothscroll btn btn-outline-white px-5 py-3" style="opacity:0.7;"><small>Créer un compte</small></a></p>
 </div>
 </div>
