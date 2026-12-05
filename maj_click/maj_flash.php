@@ -23,16 +23,8 @@ if ($flash == 'vrai'){
 	suppri_flash($inv_name);
 }
 
-#pour maj des layers (inutile pour la page stats : light=1 évite 2,4 Mo de geojson)
-if (empty($_POST['light'])) {
-	$reponse = array(
-		'a_flasher' => get_geojson_a_flasher(), 
-		'deja_flashe' => get_geojson_deja_flashe(),
-		'detruits' => get_geojson_detruits()
-	);
-} else {
-	$reponse = array('success' => true);
-}
+# Pas de geojson en reponse : le client deplace lui-meme le marqueur.
+$reponse = array('success' => true);
 
 // pour le test : http://192.168.0.10:44/maj_click/maj_flash.php?inv_name=PA_1238$flash=vrai
 echo json_encode($reponse);

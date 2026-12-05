@@ -393,7 +393,7 @@ if (empty($_SESSION['login_user'])) {
     /*pour supprimer un flash du tableau des flash*/
     function click_to_NON_flash(inv_name) {
         if (!confirm('Supprimer le flash ' + inv_name + ' ?')) return;
-        var dataString = 'inv_name=' + inv_name + '&flash=faux&light=1';
+        var dataString = 'inv_name=' + inv_name + '&flash=faux';
         $.ajax({
             type: "POST",
             url: "maj_click/maj_flash.php",
@@ -419,37 +419,37 @@ if (empty($_SESSION['login_user'])) {
 
     function click_to_detruit(inv_name) {
         if (!confirm('Marquer ' + inv_name + ' comme détruit ?')) return;
-        var dataString = 'inv_name=' + inv_name + '&statusout=detruit&light=1';
+        var dataString = 'inv_name=' + inv_name + '&statusout=detruit';
         $.ajax({
             type: "POST",
             url: "maj_click/maj_status.php",
             data: dataString,
             cache: false,
             success: function (reponse) {
-                //netoyage puis reapplication
-                location.reload();
+                // Recharge seulement le tableau, pas toute la page.
+                tableetat.ajax.reload(null, false);
            },
            error: action_error
         });
     }
 
     function click_to_reactive(inv_name) {
-        var dataString = 'inv_name=' + inv_name + '&statusout=OK&light=1';
+        var dataString = 'inv_name=' + inv_name + '&statusout=OK';
         $.ajax({
             type: "POST",
             url: "maj_click/maj_status.php",
             data: dataString,
             cache: false,
             success: function (reponse) {
-                //netoyage puis reapplication
-                location.reload();
+                // Recharge seulement le tableau, pas toute la page.
+                tableetat.ajax.reload(null, false);
            },
            error: action_error
         });
     }
 
     function click_to_flash(inv_name) {
-    var dataString = 'inv_name=' + inv_name + '&flash=vrai&light=1';
+    var dataString = 'inv_name=' + inv_name + '&flash=vrai';
     $.ajax({
         type: "POST",
         url: "maj_click/maj_flash.php",

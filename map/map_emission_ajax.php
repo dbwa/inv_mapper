@@ -1875,75 +1875,100 @@ async function submitPhoto() {
 
 
 
+    // Retrouve la couche Leaflet d'un invader par son nom, dans les trois couches.
+    function findInvaderLayer(inv_name) {
+        var groups = [L_a_fla, L_deja_fla, L_detruits];
+        for (var i = 0; i < groups.length; i++) {
+            var found = null;
+            groups[i].eachLayer(function (layer) {
+                if (!found && layer.feature && layer.feature.properties
+                    && layer.feature.properties.name === inv_name) {
+                    found = layer;
+                }
+            });
+            if (found) return { group: groups[i], layer: found };
+        }
+        return null;
+    }
+
+    // Deplace l'invader vers une autre couche (ou met a jour son etat) sans
+    // retelecharger le geojson : la reponse de l'action serveur suffit.
+    // shortcut: l'etat affiche reste celui du marqueur local ; un rechargement
+    // complet peut afficher l'etat officiel a la place.
+    function moveInvader(inv_name, target, props) {
+        var found = findInvaderLayer(inv_name);
+        if (!found) return;
+        if (props) {
+            for (var k in props) found.layer.feature.properties[k] = props[k];
+        }
+        if (found.group === target) return;
+        found.group.removeLayer(found.layer);
+        target.addData(found.layer.feature);
+    }
+
+    function etatDejaFlashe(etat) {
+        return ['Un peu dégradé', 'Inconnu', 'Dégradé', 'OK'].indexOf(etat) !== -1;
+    }
+
+    // Echec reseau ou refus serveur : le marqueur n'a pas bouge, on le dit.
+    function action_error() {
+        var message = 'Action non enregistrée. Vérifie ta connexion et réessaie.';
+        if (window.M && typeof M.toast === 'function') {
+            M.toast({ html: message, displayLength: 5000 });
+        } else {
+            alert(message);
+        }
+    }
+
     function click_to_detruit(inv_name) {
-        var dataString = 'inv_name=' + inv_name + '&statusout=detruit';
         $.ajax({
             type: "POST",
             url: "maj_click/maj_status.php",
-            data: dataString,
+            data: 'inv_name=' + encodeURIComponent(inv_name) + '&statusout=detruit',
             cache: false,
-            success: function (reponse) {
-                //netoyage puis reapplication
-               var geojson = JSON.parse(reponse);
-               L_a_fla.clearLayers();
-               L_a_fla.addData(JSON.parse(geojson.a_flasher).features);
-               L_deja_fla.clearLayers();
-               L_deja_fla.addData(JSON.parse(geojson.deja_flashe).features);
-               L_detruits.clearLayers();
-               L_detruits.addData(JSON.parse(geojson.detruits).features);
-               loadIssDataAndApply();
+            success: function () {
+                var found = findInvaderLayer(inv_name);
+                // Un invader deja flashe reste dans "Deja flashes" (comme cote serveur).
+                if (!found || found.group !== L_deja_fla) {
+                    moveInvader(inv_name, L_detruits);
+                }
 
-               if (window.M && typeof M.toast === 'function') {
-                   M.toast({
-                       html: 'Déclaré détruit. <button type="button" class="toast-undo" data-name="'
-                           + escHtml(inv_name) + '" onclick="click_to_reactive(this.dataset.name); this.parentElement.remove();">Annuler</button>',
-                       displayLength: 6000
-                   });
-               }
-           }
+                if (window.M && typeof M.toast === 'function') {
+                    M.toast({
+                        html: 'Déclaré détruit. <button type="button" class="toast-undo" data-name="'
+                            + escHtml(inv_name) + '" onclick="click_to_reactive(this.dataset.name); this.parentElement.remove();">Annuler</button>',
+                        displayLength: 6000
+                    });
+                }
+            },
+            error: action_error
         });
     }
 
     function click_to_reactive(inv_name) {
-        var dataString = 'inv_name=' + inv_name + '&statusout=OK';
         $.ajax({
             type: "POST",
             url: "maj_click/maj_status.php",
-            data: dataString,
+            data: 'inv_name=' + encodeURIComponent(inv_name) + '&statusout=OK',
             cache: false,
-            success: function (reponse) {
-                //netoyage puis reapplication
-               var geojson = JSON.parse(reponse);
-               L_a_fla.clearLayers();
-               L_a_fla.addData(JSON.parse(geojson.a_flasher).features);
-               L_deja_fla.clearLayers();
-               L_deja_fla.addData(JSON.parse(geojson.deja_flashe).features);
-               L_detruits.clearLayers();
-               L_detruits.addData(JSON.parse(geojson.detruits).features);
-               loadIssDataAndApply();
-           }
+            success: function () {
+                moveInvader(inv_name, L_a_fla, { etat: 'OK' });
+            },
+            error: action_error
         });
     }
 
 
     function click_to_flash(inv_name) {
-        var dataString = 'inv_name=' + inv_name + '&flash=vrai';
         $.ajax({
             type: "POST",
             url: "maj_click/maj_flash.php",
-            data: dataString,
+            data: 'inv_name=' + encodeURIComponent(inv_name) + '&flash=vrai',
             cache: false,
-            success: function (reponse) {
-                //netoyage puis reapplication
-               var geojson = JSON.parse(reponse);
-               L_a_fla.clearLayers();
-               L_a_fla.addData(JSON.parse(geojson.a_flasher).features);
-               L_deja_fla.clearLayers();
-               L_deja_fla.addData(JSON.parse(geojson.deja_flashe).features);
-               L_detruits.clearLayers();
-               L_detruits.addData(JSON.parse(geojson.detruits).features);
-               loadIssDataAndApply();
-           }
+            success: function () {
+                moveInvader(inv_name, L_deja_fla);
+            },
+            error: action_error
         });
 
         // Vérification des badges
@@ -1968,24 +1993,19 @@ async function submitPhoto() {
     }
 
     function click_to_NON_flash(inv_name) {
-        var dataString = 'inv_name=' + inv_name + '&flash=faux';
-        console.log(dataString);
         $.ajax({
             type: "POST",
             url: "maj_click/maj_flash.php",
-            data: dataString,
+            data: 'inv_name=' + encodeURIComponent(inv_name) + '&flash=faux',
             cache: false,
-            success: function (reponse) {
-                //netoyage puis reapplication
-               var geojson = JSON.parse(reponse);
-               L_a_fla.clearLayers();
-               L_a_fla.addData(JSON.parse(geojson.a_flasher).features);
-               L_deja_fla.clearLayers();
-               L_deja_fla.addData(JSON.parse(geojson.deja_flashe).features);
-               L_detruits.clearLayers();
-               L_detruits.addData(JSON.parse(geojson.detruits).features);
-               loadIssDataAndApply();
-           }
+            success: function () {
+                var found = findInvaderLayer(inv_name);
+                // Retour dans "A flasher" si l'etat officiel reste OK, sinon "Detruits".
+                var target = (found && etatDejaFlashe(found.layer.feature.properties.etat))
+                    ? L_a_fla : L_detruits;
+                moveInvader(inv_name, target);
+            },
+            error: action_error
         });
     }
 

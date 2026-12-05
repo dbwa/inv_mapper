@@ -5,8 +5,8 @@ toucher a la production.
 
 ## Version de PHP
 
-L'environnement Docker tourne sous PHP 8.4 (Apache) et MariaDB 11.8, aligne sur
-la cible de migration. La production est encore en PHP 7.4.33.
+L'environnement Docker tourne sous PHP 8.4 (Apache) et MariaDB 11.8, comme la
+production.
 
 ## Prerequis
 
