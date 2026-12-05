@@ -119,24 +119,6 @@ error_reporting(E_ALL);
       min-height: 36px;      
   }
 
-  .btn-warning {
-      background: linear-gradient(45deg, #ff9500, #ffa726);
-      box-shadow: 0 2px 8px rgba(255,149,0,0.3);
-      color: white;
-  }
-
-  .btn-dark {
-      background: linear-gradient(45deg, #636363, #484848);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      color: white;
-  }
-
-  .btn-primary {
-      background: linear-gradient(45deg, #007AFF, #5856D6);
-      box-shadow: 0 2px 8px rgba(0,122,255,0.3);
-      color: white;
-  }
-
   .btn:active {
       transform: translateY(1px);
       box-shadow: none;
@@ -426,7 +408,447 @@ error_reporting(E_ALL);
     margin-bottom: 2px !important;
 }
 
+/* --- Popup invader : identité du site (Tiny5, chrome sombre, orange) --- */
+.leaflet-popup-content-wrapper {
+    background: #192d3b;
+    color: #e8eef3;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.35);
+    backdrop-filter: none;
+}
+
+.leaflet-popup-content {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.leaflet-popup-tip {
+    background: #192d3b;
+}
+
+.invader-popup {
+    padding: 14px;
+    font-family: 'Nunito', Arial, sans-serif;
+}
+
+.invader-popup__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+}
+
+.invader-popup__tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.invader-popup .invader-popup__name {
+    margin: 0;
+    color: #fff;
+    font-family: 'Tiny5', Arial, sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: .5px;
+}
+
+.invader-popup__tool {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: rgba(255,255,255,.08);
+    color: #cfd8e0;
+    cursor: pointer;
+}
+
+.invader-popup__tool:hover,
+.invader-popup__tool:focus-visible {
+    background: rgba(255,255,255,.16);
+    color: #fff;
+}
+
+.invader-popup__tool:focus-visible {
+    outline: 2px solid #ffa518;
+    outline-offset: 2px;
+}
+
+.invader-popup__close:hover,
+.invader-popup__close:focus-visible {
+    background: rgba(226,98,14,.28);
+    color: #fff;
+}
+
+.invader-popup__close i {
+    font-size: 16px;
+}
+
+.invader-popup .google-maps-icon {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+}
+
+.invader-popup .popup-images {
+    height: 190px;
+    margin: 0 0 12px;
+    border-radius: 8px;
+    background: #0f1a22;
+}
+
+.invader-popup .swiper,
+.invader-popup .swiper-slide {
+    height: 100%;
+}
+
+.invader-popup .swiper-slide img {
+    width: 100%;
+    height: 190px;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: cover;
+}
+
+.invader-popup .image-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 20px 10px 8px;
+    background: linear-gradient(to top, rgba(8,15,20,.85), rgba(8,15,20,0));
+    color: #e9eef2;
+    font-size: 11px;
+    text-align: left;
+}
+
+.invader-popup .image-date,
+.invader-popup .image-credit {
+    display: block;
+    padding: 0;
+    color: #dbe5eb;
+    font-style: normal;
+}
+
+.invader-popup .swiper-pagination {
+    top: auto !important;
+    bottom: 26px !important;
+}
+
+.invader-popup .swiper-pagination-bullet {
+    background: #fff;
+    opacity: .55;
+}
+
+.invader-popup .swiper-pagination-bullet-active {
+    opacity: 1;
+}
+
+.invader-popup .swiper-button-next,
+.invader-popup .swiper-button-prev {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(8,15,20,.45);
+    color: #fff;
+}
+
+.invader-popup .swiper-button-next::after,
+.invader-popup .swiper-button-prev::after {
+    font-size: 14px;
+}
+
+.invader-popup .info-section {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 14px;
+}
+
+.invader-popup .info-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    color: #b9c6d0;
+    font-size: 13px;
+}
+
+.invader-popup .info-line i {
+    flex: none;
+    width: 16px;
+    color: #ffa518;
+    text-align: center;
+}
+
+.invader-popup .info-value {
+    margin-left: auto;
+    color: #fff;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.invader-popup .section-divider {
+    height: 1px;
+    margin: 0 0 12px;
+    background: rgba(255,255,255,.10);
+}
+
+.invader-actions {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.invader-action {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 10px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Nunito', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+
+.invader-action:focus-visible {
+    outline: 2px solid #ffa518;
+    outline-offset: 2px;
+}
+
+.invader-action--primary {
+    background: #1f9d55;
+    color: #fff;
+    font-size: 14px;
+}
+
+.invader-action--primary:hover {
+    background: #25b562;
+}
+
+.invader-action--neutral {
+    background: transparent;
+    color: #dbe5eb;
+    border-color: rgba(255,255,255,.25);
+}
+
+.invader-action--neutral:hover {
+    border-color: #fff;
+    color: #fff;
+}
+
+.invader-action--danger {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 12px;
+    background: transparent;
+    color: #ff9a6b;
+    border-color: rgba(255,154,107,.40);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.invader-action--danger:hover {
+    background: rgba(226,98,14,.18);
+    border-color: #ff9a6b;
+}
+
+.invader-popup .upload-slide {
+    background: #12232e;
+}
+
+.invader-popup .upload-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    border: 1px dashed rgba(255,255,255,.25);
+    border-radius: 8px;
+    background: none;
+    color: #dbe5eb;
+    cursor: pointer;
+    font-family: 'Nunito', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.invader-popup .upload-container i {
+    color: #ffa518;
+    font-size: 26px;
+}
+
+.invader-popup .upload-container small {
+    color: #9fb0bd;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.invader-popup .upload-container:hover,
+.invader-popup .upload-container:focus-visible {
+    border-color: #ffa518;
+    color: #fff;
+}
+
+.invader-popup .upload-container:focus-visible {
+    outline: 2px solid #ffa518;
+    outline-offset: 2px;
+}
+
+.toast-undo {
+    margin-left: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ffd28a;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* --- Visionneuse photo plein écran --- */
+.photo-zoom-open {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.photo-zoom-open:focus-visible {
+    outline: 2px solid #ffa518;
+    outline-offset: 2px;
+}
+
+.photo-zoom {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(8,15,20,.36);
+    color: #e8eef3;
+    overflow: hidden;
+}
+
+.photo-zoom::backdrop {
+    background: rgba(8,15,20,.80);
+}
+
+.photo-zoom__stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+}
+
+.photo-zoom__stage:active {
+    cursor: grabbing;
+}
+
+.photo-zoom__stage img {
+    max-width: 94vw;
+    max-height: 82vh;
+    max-height: 82dvh;
+    user-select: none;
+    -webkit-user-drag: none;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.photo-zoom__stage img.photo-zoom__img--pixel {
+    image-rendering: pixelated;
+}
+
+.photo-zoom__bar {
+    position: absolute;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+    background: rgba(25,45,59,.92);
+}
+
+.photo-zoom__btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    font: 700 18px/1 'Nunito', Arial, sans-serif;
+    cursor: pointer;
+}
+
+.photo-zoom__btn:hover,
+.photo-zoom__btn:focus-visible {
+    background: rgba(255,255,255,.16);
+}
+
+.photo-zoom__btn:focus-visible {
+    outline: 2px solid #ffa518;
+    outline-offset: 2px;
+}
+
+.photo-zoom__btn--close {
+    color: #ff9a6b;
+}
+
+.photo-zoom__btn--reset {
+    font-size: 16px;
+}
+
 </style>
+
+<dialog id="photoZoom" class="photo-zoom" aria-label="Photo de l'invader">
+    <div class="photo-zoom__stage" id="photoZoomStage">
+        <img id="photoZoomImg" alt="">
+    </div>
+    <div class="photo-zoom__bar">
+        <button type="button" class="photo-zoom__btn" onclick="zoomPhoto(0.714)" aria-label="Zoom arrière">&minus;</button>
+        <button type="button" class="photo-zoom__btn" onclick="zoomPhoto(1.4)" aria-label="Zoom avant">+</button>
+        <button type="button" class="photo-zoom__btn photo-zoom__btn--reset" onclick="resetPhotoZoom()" aria-label="Ajuster l'image" title="Ajuster"><i class="fa fa-compress" aria-hidden="true"></i></button>
+        <button type="button" class="photo-zoom__btn photo-zoom__btn--close" onclick="closePhotoZoom()" aria-label="Fermer">&times;</button>
+    </div>
+</dialog>
 
 <script type="text/javascript">
     //    Récupération des variables PHP en Javascript
@@ -836,230 +1258,298 @@ error_reporting(E_ALL);
 
 
 
-    function getImageCount(feature) {
-        return ['image1', 'image2', 'image3'].filter(img => 
-            feature.properties[img] && !feature.properties[img].includes('None')
-        ).length;
+    function escHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function popupInfoLine(icon, label, value) {
+        return '<div class="info-line"><i class="fa ' + icon + '" aria-hidden="true"></i>'
+            + '<span>' + label + '</span>'
+            + '<span class="info-value">' + escHtml(value) + '</span></div>';
+    }
+
+    // Un seul gabarit pour les trois états : même photo, mêmes infos, seules les actions changent.
+    function buildInvaderPopup(feature, actionsHtml) {
+        var p = feature.properties;
+        var name = escHtml(p.name);
+        var images = [1, 2, 3].map(function (i) {
+            return { src: p['image' + i], date: p['image' + i + '_d'], credit: p['image' + i + '_c'] };
+        }).filter(function (img) {
+            return img.src && String(img.src).indexOf('None') === -1;
+        });
+
+        var gallery = images.map(function (img, i) {
+            return '<div class="swiper-slide">'
+                + '<button type="button" class="photo-zoom-open"'
+                + ' data-src="' + escHtml(img.src) + '"'
+                + ' data-alt="Photo ' + (i + 1) + ' de ' + name + '"'
+                + ' onclick="event.stopPropagation(); openPhotoZoom(this.dataset.src, this.dataset.alt)"'
+                + ' title="Agrandir">'
+                + '<img src="' + escHtml(img.src) + '" alt="Photo ' + (i + 1) + ' de ' + name + '">'
+                + '</button>'
+                + '<div class="image-caption">'
+                + (img.date ? '<span class="image-date">' + escHtml(img.date) + '</span>' : '')
+                + (img.credit ? '<span class="image-credit">© ' + escHtml(img.credit) + '</span>' : '')
+                + '</div></div>';
+        }).join('');
+
+        if (p.more_p === true) {
+            gallery += '<div class="swiper-slide upload-slide">'
+                + '<button type="button" class="upload-container" data-name="' + name + '"'
+                + ' onclick="openUploadModal(this.dataset.name)">'
+                + '<i class="fa fa-camera" aria-hidden="true"></i>'
+                + '<span>Ajouter une photo</span><small>Partagez la vôtre</small>'
+                + '</button></div>';
+        }
+
+        var slideCount = images.length + (p.more_p === true ? 1 : 0);
+        var galleryHtml = slideCount > 0
+            ? '<div class="popup-images' + (slideCount <= 1 ? ' single-image' : '') + '">'
+                + '<div class="swiper"><div class="swiper-wrapper">' + gallery + '</div>'
+                + '<div class="swiper-pagination"></div>'
+                + '<div class="swiper-button-prev"></div><div class="swiper-button-next"></div>'
+                + '</div></div>'
+            : '';
+
+        return '<div class="invader-popup">'
+            + '<div class="invader-popup__head">'
+            + '<h4 class="invader-popup__name">' + name + '</h4>'
+            + '<div class="invader-popup__tools">'
+            + '<a class="invader-popup__tool" href="https://www.google.com/maps?q='
+            + encodeURIComponent(feature.geometry.coordinates[1]) + ','
+            + encodeURIComponent(feature.geometry.coordinates[0])
+            + '" target="_blank" rel="noopener" title="Voir sur Google Maps"'
+            + ' aria-label="Voir ' + name + ' sur Google Maps">'
+            + '<img src="map/google-map.png" class="google-maps-icon" alt=""></a>'
+            + '<button type="button" class="invader-popup__tool invader-popup__close"'
+            + ' onclick="map.closePopup()" aria-label="Fermer" title="Fermer">'
+            + '<i class="fa fa-times" aria-hidden="true"></i></button>'
+            + '</div>'
+            + '</div>'
+            + galleryHtml
+            + '<div class="info-section">'
+            + popupInfoLine('fa-star', 'Points', p.points)
+            + popupInfoLine('fa-flag', 'État', p.etat)
+            + popupInfoLine('fa-clock-o', 'Dernière maj', p.last_maj)
+            + '</div>'
+            + actionsHtml
+            + '</div>';
+    }
+
+    function invaderActions(name, kind) {
+        var n = escHtml(name);
+        var danger = '<button type="button" class="invader-action invader-action--danger" data-name="' + n + '"'
+            + ' onclick="click_to_detruit(this.dataset.name)">Déclarer détruit</button>';
+
+        if (kind === 'deja_flasher') {
+            return '<div class="invader-actions">'
+                + '<button type="button" class="invader-action invader-action--neutral" data-name="' + n + '"'
+                + ' onclick="click_to_NON_flash(this.dataset.name)">Je l\'ai pas</button>'
+                + danger + '</div>';
+        }
+        if (kind === 'detruits') {
+            return '<div class="invader-actions">'
+                + '<button type="button" class="invader-action invader-action--neutral" data-name="' + n + '"'
+                + ' onclick="click_to_reactive(this.dataset.name)">Déclarer non détruit</button></div>';
+        }
+        return '<div class="invader-actions">'
+            + '<button type="button" class="invader-action invader-action--primary" data-name="' + n + '"'
+            + ' onclick="click_to_flash(this.dataset.name)"><i class="fa fa-camera" aria-hidden="true"></i>Je l\'ai !</button>'
+            + danger + '</div>';
+    }
+
+    function bindInvaderPopup(feature, layer, kind) {
+        layer.bindPopup(buildInvaderPopup(feature, invaderActions(feature.properties.name, kind)), {
+            closeButton: false,
+            maxHeight: 480,
+            minWidth: 300,
+            maxWidth: 340,
+            autoPanPaddingTopLeft: [16, 16],
+            autoPanPaddingBottomRight: [48, 16]
+        });
+
+        if (feature.properties && feature.properties.name === ISS_INVADER_NAME) {
+            layer.on('popupopen', function () {
+                issForecastVisible = true;
+                drawIssForecastLines();
+            });
+
+            layer.on('popupclose', function () {
+                issForecastVisible = false;
+                issForecastGroup.clearLayers();
+                issForecastLabelGroup.clearLayers();
+            });
+        }
     }
 
     function onEachFeature_a_flasher(feature, layer) {
-            //creation du pop up pour quand oon click sur un invader
-	        layer.bindPopup(`
-	            <h4>
-	                ${feature.properties.name}
-	                <a href="https://www.google.com/maps?q=${feature.geometry.coordinates[1]},${feature.geometry.coordinates[0]}" 
-	                   target="_blank" 
-	                   title="Voir sur Google Maps">
-	                    <img src="map/google-map.png" class="google-maps-icon" alt="Google Maps">
-	                </a>
-	            </h4>
-                <div class="popup-images${getImageCount(feature) === 1 ? ' single-image' : ''}">
-            <div class="swiper">
-                <div class="swiper-wrapper">
-                    ${!feature.properties.image1.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image1}" alt="Photo 1">
-                            <div class="image-caption">
-                                ${feature.properties.image1_d ? `<span class="image-date">${feature.properties.image1_d}</span>` : ''}
-                                ${feature.properties.image1_c ? `<span class="image-credit">© ${feature.properties.image1_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${!feature.properties.image2.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image2}" alt="Photo 2">
-                            <div class="image-caption">
-                                ${feature.properties.image2_d ? `<span class="image-date">${feature.properties.image2_d}</span>` : ''}
-                                ${feature.properties.image2_c ? `<span class="image-credit">© ${feature.properties.image2_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${!feature.properties.image3.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image3}" alt="Photo 3">
-                            <div class="image-caption">
-                                ${feature.properties.image3_d ? `<span class="image-date">${feature.properties.image3_d}</span>` : ''}
-                                ${feature.properties.image3_c ? `<span class="image-credit">© ${feature.properties.image3_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${feature.properties.more_p === true ? 
-                        `<div class="swiper-slide upload-slide">
-                            <div class="upload-container" onclick="openUploadModal('${feature.properties.name}')">
-                                <p style='font-size: 3em; margin-bottom: 0px; margin-top: 0px;'>📸</p>
-                                <p>Alimenter la galerie en partageant votre photo !</p>
-                            </div>
-                        </div>` : ''}
-                </div>
-                <div class="swiper-pagination"></div>
-                <div class="swiper-button-prev"></div>
-                <div class="swiper-button-next"></div>
-            </div>
-        </div>
-            <div class="section-divider"></div>
-            <div class="info-section">
-                <div class="info-line">📍 Points : ${feature.properties.points}</div>
-                <div class="info-line">📊 État : ${feature.properties.etat}</div>
-                <div class="info-line">🕒 Dernière maj : ${feature.properties.last_maj}</div>
-            </div>
-            <div class="button-group">
-                <button class="btn btn-success" onclick="click_to_flash('${feature.properties.name}')">Je l'ai !</button>
-                <button class="btn btn-warning" onclick="click_to_detruit('${feature.properties.name}')">Déclarer détruit</button>
-            </div>
-	        `, {maxHeight: 400, maxWidth: 300});
-
-            if (feature.properties && feature.properties.name === ISS_INVADER_NAME) {
-                layer.on('popupopen', function () {
-                    issForecastVisible = true;
-                    drawIssForecastLines();
-                });
-
-                layer.on('popupclose', function () {
-                    issForecastVisible = false;
-                    issForecastGroup.clearLayers();
-                    issForecastLabelGroup.clearLayers();
-                });
-            }
-	    }
+        bindInvaderPopup(feature, layer, 'a_flasher');
+    }
 
     function onEachFeature_deja_flasher(feature, layer) {
-    //creation du pop up pour quand on click sur un invader
-    layer.bindPopup(`
-        <h4>
-            ${feature.properties.name}
-            <a href="https://www.google.com/maps?q=${feature.geometry.coordinates[1]},${feature.geometry.coordinates[0]}" 
-               target="_blank" 
-               title="Voir sur Google Maps">
-                <img src="map/google-map.png" class="google-maps-icon" alt="Google Maps">
-            </a>
-        </h4>
-        <div class="popup-images${getImageCount(feature) === 1 ? ' single-image' : ''}">
-            <div class="swiper">
-                <div class="swiper-wrapper">
-                    ${!feature.properties.image1.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image1}" alt="Photo 1">
-                            <div class="image-caption">
-                                ${feature.properties.image1_d ? `<span class="image-date">${feature.properties.image1_d}</span>` : ''}
-                                ${feature.properties.image1_c ? `<span class="image-credit">© ${feature.properties.image1_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${!feature.properties.image2.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image2}" alt="Photo 2">
-                            <div class="image-caption">
-                                ${feature.properties.image2_d ? `<span class="image-date">${feature.properties.image2_d}</span>` : ''}
-                                ${feature.properties.image2_c ? `<span class="image-credit">© ${feature.properties.image2_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${!feature.properties.image3.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image3}" alt="Photo 3">
-                            <div class="image-caption">
-                                ${feature.properties.image3_d ? `<span class="image-date">${feature.properties.image3_d}</span>` : ''}
-                                ${feature.properties.image3_c ? `<span class="image-credit">© ${feature.properties.image3_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${feature.properties.more_p === true ? 
-                        `<div class="swiper-slide upload-slide">
-                            <div class="upload-container" onclick="openUploadModal('${feature.properties.name}')">
-                                <p style='font-size: 3em; margin-bottom: 0px; margin-top: 0px;'>📸</p>
-                                <p>Alimenter la galerie en partageant votre photo !</p>
-                            </div>
-                        </div>` : ''}
-                </div>
-                <div class="swiper-pagination"></div>
-                <div class="swiper-button-prev"></div>
-                <div class="swiper-button-next"></div>
-            </div>
-        </div>
-        <div class="section-divider"></div>
-        <div class="info-section">
-            <div class="info-line">📍 Points : ${feature.properties.points}</div>
-            <div class="info-line">📊 État : ${feature.properties.etat}</div>
-            <div class="info-line">🕒 Dernière maj : ${feature.properties.last_maj}</div>
-        </div>
-        <div class="button-group">
-            <button class="btn btn-dark" onclick="click_to_NON_flash('${feature.properties.name}')">Je l'ai pas</button>
-            <button class="btn btn-warning" onclick="click_to_detruit('${feature.properties.name}')">Déclarer détruit</button>
-        </div>
-    `, {maxHeight: 400, maxWidth: 300});
-
-            if (feature.properties && feature.properties.name === ISS_INVADER_NAME) {
-                layer.on('popupopen', function () {
-                    issForecastVisible = true;
-                    drawIssForecastLines();
-                });
-
-                layer.on('popupclose', function () {
-                    issForecastVisible = false;
-                    issForecastGroup.clearLayers();
-                    issForecastLabelGroup.clearLayers();
-                });
-            }
-	    }
+        bindInvaderPopup(feature, layer, 'deja_flasher');
+    }
 
     function onEachFeature_detruits(feature, layer) {
-            //creation du pop up pour quand oon click sur un invader
-            layer.bindPopup(`
-	            <h4>
-	                ${feature.properties.name}
-	                <a href="https://www.google.com/maps?q=${feature.geometry.coordinates[1]},${feature.geometry.coordinates[0]}" 
-	                   target="_blank" 
-	                   title="Voir sur Google Maps">
-	                    <img src="map/google-map.png" class="google-maps-icon" alt="Google Maps">
-	                </a>
-	            </h4>
-	            <div class="popup-images${getImageCount(feature) === 1 ? ' single-image' : ''}">
-            <div class="swiper">
-                <div class="swiper-wrapper">
-                    ${!feature.properties.image1.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image1}" alt="Photo 1">
-                            <div class="image-caption">
-                                ${feature.properties.image1_d ? `<span class="image-date">${feature.properties.image1_d}</span>` : ''}
-                                ${feature.properties.image1_c ? `<span class="image-credit">© ${feature.properties.image1_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${!feature.properties.image2.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image2}" alt="Photo 2">
-                            <div class="image-caption">
-                                ${feature.properties.image2_d ? `<span class="image-date">${feature.properties.image2_d}</span>` : ''}
-                                ${feature.properties.image2_c ? `<span class="image-credit">© ${feature.properties.image2_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${!feature.properties.image3.includes('None') ? 
-                        `<div class="swiper-slide">
-                            <img src="${feature.properties.image3}" alt="Photo 3">
-                            <div class="image-caption">
-                                ${feature.properties.image3_d ? `<span class="image-date">${feature.properties.image3_d}</span>` : ''}
-                                ${feature.properties.image3_c ? `<span class="image-credit">© ${feature.properties.image3_c}</span>` : ''}
-                            </div>
-                        </div>` : ''}
-                    ${feature.properties.more_p === true ? 
-                        `<div class="swiper-slide upload-slide">
-                            <div class="upload-container" onclick="openUploadModal('${feature.properties.name}')">
-                                <p style='font-size: 3em; margin-bottom: 0px; margin-top: 0px;'>📸</p>
-                                <p>Alimenter la galerie en partageant votre photo !</p>
-                            </div>
-                        </div>` : ''}
-                </div>
-                <div class="swiper-pagination"></div>
-                <div class="swiper-button-prev"></div>
-                <div class="swiper-button-next"></div>
-            </div>
-        </div>
-	            <div class="section-divider"></div>
-	            <div class="info-section">
-	                <div class="info-line">📍 Points : ${feature.properties.points}</div>
-	                <div class="info-line">📊 État : ${feature.properties.etat}</div>
-	                <div class="info-line">🕒 Dernière maj : ${feature.properties.last_maj}</div>
-	            </div>
-	            <div class="button-group">
-	                <button class="btn btn-primary" onclick="click_to_reactive('${feature.properties.name}')">Déclarer non détruit</button>
-	            </div>
-	        `, {maxHeight: 400, maxWidth: 300});
+        bindInvaderPopup(feature, layer, 'detruits');
+    }
+
+// --- Visionneuse photo : zoom molette / pincement, glisser pour déplacer ---
+var photoZoom = { level: 1, base: 1, minLevel: 1, maxLevel: 4, x: 0, y: 0, pointers: new Map(), startDist: 0, startLevel: 1, dragMoved: false, downX: 0, downY: 0 };
+
+function applyPhotoZoom() {
+    var img = document.getElementById('photoZoomImg');
+    var stage = document.getElementById('photoZoomStage');
+    if (!img || !stage) return;
+    var scale = photoZoom.base * photoZoom.level;
+    var maxX = Math.max(0, (img.clientWidth * scale - stage.clientWidth) / 2);
+    var maxY = Math.max(0, (img.clientHeight * scale - stage.clientHeight) / 2);
+    photoZoom.x = Math.min(maxX, Math.max(-maxX, photoZoom.x));
+    photoZoom.y = Math.min(maxY, Math.max(-maxY, photoZoom.y));
+    img.style.transform = 'translate(' + photoZoom.x + 'px,' + photoZoom.y + 'px) scale(' + scale + ')';
+}
+
+function preparePhotoZoom() {
+    var img = document.getElementById('photoZoomImg');
+    var stage = document.getElementById('photoZoomStage');
+    if (!img || !stage || !img.naturalWidth || !img.naturalHeight) return;
+    var fit = Math.min(
+        stage.clientWidth * 0.94 / img.naturalWidth,
+        stage.clientHeight * 0.82 / img.naturalHeight
+    );
+    photoZoom.base = Math.max(1, Math.min(8, fit));
+    photoZoom.minLevel = Math.min(0.5, 1 / photoZoom.base);
+    photoZoom.maxLevel = Math.max(1, Math.min(4, 16 / photoZoom.base));
+    photoZoom.level = 1;
+    photoZoom.x = 0;
+    photoZoom.y = 0;
+    applyPhotoZoom();
+}
+
+function resetPhotoZoom() {
+    photoZoom.level = 1;
+    photoZoom.x = 0;
+    photoZoom.y = 0;
+    applyPhotoZoom();
+}
+
+function zoomPhoto(factor) {
+    photoZoom.level = Math.min(photoZoom.maxLevel, Math.max(photoZoom.minLevel, photoZoom.level * factor));
+    if (photoZoom.level <= 1) {
+        photoZoom.x = 0;
+        photoZoom.y = 0;
+    }
+    applyPhotoZoom();
+}
+
+function openPhotoZoom(src, alt) {
+    var dialog = document.getElementById('photoZoom');
+    var img = document.getElementById('photoZoomImg');
+    if (!dialog || !img) return;
+    img.onload = preparePhotoZoom;
+    img.src = src;
+    img.alt = alt || '';
+    img.classList.toggle('photo-zoom__img--pixel', /\/grosplan\//.test(src));
+    photoZoom.base = 1;
+    photoZoom.maxLevel = 4;
+    resetPhotoZoom();
+    if (!dialog.open) dialog.showModal();
+    if (img.complete) preparePhotoZoom();
+}
+
+function closePhotoZoom() {
+    var dialog = document.getElementById('photoZoom');
+    if (dialog && dialog.open) dialog.close();
+}
+
+function initPhotoZoom() {
+    var stage = document.getElementById('photoZoomStage');
+    var dialog = document.getElementById('photoZoom');
+    if (!stage || !dialog) return;
+
+    stage.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        zoomPhoto(e.deltaY < 0 ? 1.3 : 0.77);
+    }, { passive: false });
+
+    stage.addEventListener('dblclick', function () {
+        if (photoZoom.level !== 1) resetPhotoZoom(); else zoomPhoto(2);
+    });
+
+    stage.addEventListener('click', function (e) {
+        if (e.target !== stage) return;
+        if (photoZoom.dragMoved) return;
+        closePhotoZoom();
+    });
+
+    stage.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        stage.setPointerCapture(e.pointerId);
+        photoZoom.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (photoZoom.pointers.size === 1) {
+            photoZoom.dragMoved = false;
+            photoZoom.downX = e.clientX;
+            photoZoom.downY = e.clientY;
+        }
+        if (photoZoom.pointers.size === 2) {
+            photoZoom.dragMoved = true;
+            var pts = Array.from(photoZoom.pointers.values());
+            photoZoom.startDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            photoZoom.startLevel = photoZoom.level;
+        }
+    });
+
+    stage.addEventListener('pointermove', function (e) {
+        var prev = photoZoom.pointers.get(e.pointerId);
+        if (!prev) return;
+        photoZoom.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (photoZoom.pointers.size === 1
+            && Math.abs(e.clientX - photoZoom.downX) + Math.abs(e.clientY - photoZoom.downY) > 6) {
+            photoZoom.dragMoved = true;
         }
 
+        if (photoZoom.pointers.size === 1 && photoZoom.level > 1) {
+            photoZoom.x += e.clientX - prev.x;
+            photoZoom.y += e.clientY - prev.y;
+            applyPhotoZoom();
+        } else if (photoZoom.pointers.size === 2) {
+            var pts = Array.from(photoZoom.pointers.values());
+            var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (photoZoom.startDist > 0) {
+                photoZoom.level = Math.min(photoZoom.maxLevel, Math.max(1, photoZoom.startLevel * dist / photoZoom.startDist));
+                applyPhotoZoom();
+            }
+        }
+    });
 
+    function endPointer(e) {
+        photoZoom.pointers.delete(e.pointerId);
+        if (photoZoom.pointers.size === 0) {
+            photoZoom.startDist = 0;
+        }
+    }
+    stage.addEventListener('pointerup', endPointer);
+    stage.addEventListener('pointercancel', endPointer);
+
+    dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) closePhotoZoom();
+    });
+
+    dialog.addEventListener('close', function () {
+        document.getElementById('photoZoomImg').removeAttribute('src');
+        photoZoom.base = 1;
+        photoZoom.level = 1;
+        photoZoom.x = 0;
+        photoZoom.y = 0;
+        photoZoom.pointers.clear();
+        photoZoom.startDist = 0;
+    });
+}
+
+initPhotoZoom();
 
 // Ouverture du modal
 function openUploadModal(invaderName) {
@@ -1220,6 +1710,14 @@ async function submitPhoto() {
                L_detruits.clearLayers();
                L_detruits.addData(JSON.parse(geojson.detruits).features);
                loadIssDataAndApply();
+
+               if (window.M && typeof M.toast === 'function') {
+                   M.toast({
+                       html: 'Déclaré détruit. <button type="button" class="toast-undo" data-name="'
+                           + escHtml(inv_name) + '" onclick="click_to_reactive(this.dataset.name); this.parentElement.remove();">Annuler</button>',
+                       displayLength: 6000
+                   });
+               }
            }
         });
     }
@@ -1524,10 +2022,6 @@ async function submitPhoto() {
             });
         }
     
-        // AutoPan désactivé après centrage initial → navigation libre ensuite
-        setTimeout(function() {
-            popup.options.autoPan = false;
-        }, 300);
     });
     
     map.on('popupclose', function(e) {
