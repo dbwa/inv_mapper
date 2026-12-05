@@ -328,7 +328,7 @@ if (isset($_GET['lng'])) $lng = $_GET['lng'];
 
 
 
-<?php include_once('footer.php'); ?>
+<?php $photo_credit = true; include_once('footer.php'); ?>
 </div>
 
 </div>
