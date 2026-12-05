@@ -94,7 +94,7 @@ if ($datas != null){
     
     foreach ($datas as $row) {
         echo "    
-            <div class='col s12 m4' data-aos='fade-up'>
+            <div class='col s12 m4'>
                 <div class='stat-card'>
                     <span class='stat-label'>". htmlspecialchars($row['key_output'])."</span>
                     <h5 class='stat-value'>". htmlspecialchars($row['value_output'])."</h5>
