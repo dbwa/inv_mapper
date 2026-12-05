@@ -19,7 +19,7 @@ connect();
     <meta charset="UTF-8">
     <meta name="robots" content="noindex">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Example</title>
+    <title>Paramètres - Invader Mapper</title>
 
     
     <!-- Inclure Chart.js -->
@@ -165,19 +165,50 @@ connect();
         }
 
         .tabs {
-            background: linear-gradient(to right, #3a6a8aee, #65666aee);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Ombre légère */
-            border-radius: 4px; /* Coins arrondis */
+            background: #192d3b;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
         }
-
+        .tabs::-webkit-scrollbar { display: none; }
 
         .tabs .tab a {
-            font-size: 0.8em; /* Taille de la police plus grande */
-            color: #ffffff; /* Couleur du texte */   
+            color: #b9c6d0;
+            font-family: 'Nunito', Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: none;
+            padding: 0 14px;
         }
-        .tabs .tab a:hover, .tabs .tab a.active {
-             color: #fff;
-             background-color: #26a69a80; 
+
+        .tabs .tab a:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, .06);
+        }
+
+        .tabs .tab a.active {
+            color: #ffa518;
+            background-color: transparent;
+        }
+
+        .tabs .indicator {
+            height: 3px;
+            padding: 0;
+            background-color: #ffa518;
+        }
+
+        /* Boutons : accent orange du site au lieu du turquoise Materialize. */
+        .btn, .btn-large, .btn-small {
+            background-color: #ffa518;
+            color: #181c1f;
+        }
+        .btn:hover, .btn:focus,
+        .btn-large:hover, .btn-large:focus,
+        .btn-small:hover, .btn-small:focus {
+            background-color: #ffb84d;
         }
 
     </style>
@@ -191,11 +222,11 @@ connect();
         <div class="col s12">
             <!-- Tabs navigation -->
             <ul class="tabs">
-                <li class="tab col s3"><a href="#settings-compte">Mon compte</a></li>
-                <li class="tab col s3"><a href="#settings-password">Mot de passe</a></li>
-                <li class="tab col s3"><a href="#settings-colors">Couleurs des Invaders</a></li>
-                <li class="tab col s3"><a href="#settings-api">API</a></li>
-                <li class="tab col s3"><a href="#settings-subscription">Synchronisation</a></li>
+                <li class="tab"><a href="#settings-compte">Mon compte</a></li>
+                <li class="tab"><a href="#settings-password">Mot de passe</a></li>
+                <li class="tab"><a href="#settings-colors">Couleurs des Invaders</a></li>
+                <li class="tab"><a href="#settings-api">API</a></li>
+                <li class="tab"><a href="#settings-subscription">Synchronisation</a></li>
             </ul>
         </div>
 
@@ -205,7 +236,7 @@ connect();
         </div>
         <div id="settings-password" class="col s12">
             <!-- Formulaire de changement de mot de passe -->
-            <div id="settings-password" class="col s12  light-container">
+            <div class="col s12 light-container">
             <h5>Changer de mot de passe</h5>
                 <form id="change-password-form">
                     <div class="row">

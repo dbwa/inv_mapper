@@ -3,13 +3,14 @@
 //
 // f = chemin relatif (img/user_img/... ou img_invader/...) ; un simple nom de
 //     fichier reste accepté et pointe vers img/user_img (page stats).
-// w = 480 pour le popup, 120 sinon (page stats). Deux tailles seulement, pour
-//     borner le nombre de fichiers de cache qu'on peut demander.
+// w = 960 pour les écrans haute densité, 480 pour le popup, 120 sinon. Trois
+//     tailles seulement, pour borner le nombre de fichiers de cache.
 //
-// Sert le popup de la carte en ~40 Ko au lieu de la photo d'origine (~500 Ko).
-// L'original n'est chargé qu'au zoom.
+// Sert le popup de la carte en ~50 Ko (480 px) ou ~180 Ko (960 px) au lieu de
+// la photo d'origine (~500 Ko). L'original n'est chargé qu'au zoom.
 $f = is_string($_GET['f'] ?? null) ? str_replace('\\', '/', trim($_GET['f'])) : '';
-$size = ((int) ($_GET['w'] ?? 0) >= 300) ? 480 : 120;
+$w = (int) ($_GET['w'] ?? 0);
+$size = $w >= 900 ? 960 : ($w >= 300 ? 480 : 120);
 
 if ($f === '' || strpos($f, '..') !== false || strpos($f, "\0") !== false) {
     http_response_code(400);
@@ -85,7 +86,7 @@ if (!is_file($dst) || filemtime($dst) < filemtime($src)) {
 
     if (is_dir($cacheDir) || @mkdir($cacheDir, 0775, true)) {
         $tmp = tempnam($cacheDir, 'tmp');
-        if ($tmp !== false && imagejpeg($thumb, $tmp, 82)) {
+        if ($tmp !== false && imagejpeg($thumb, $tmp, 85)) {
             @chmod($tmp, 0644);
             @rename($tmp, $dst);
         } elseif ($tmp !== false) {

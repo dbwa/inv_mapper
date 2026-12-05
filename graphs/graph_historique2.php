@@ -34,12 +34,12 @@ function data_histo_flash($username)
                 COALESCE(villes.fr_ville, SUBSTRING_INDEX(uf.inv_name, '_', 1)) AS ville
             FROM user_flash uf
             LEFT JOIN villes ON SUBSTRING_INDEX(uf.inv_name, '_', 1) = villes.short_name
-            WHERE user_name = ?
+            WHERE uf.user_name = ? AND uf.inv_name <> ''
         ),
         liste_date AS (
             SELECT DISTINCT DATE(date_flash) AS date_flash
             FROM user_flash
-            WHERE user_name = ?
+            WHERE user_name = ? AND inv_name <> ''
         ),
         ville_date AS (
             SELECT * FROM liste_ville CROSS JOIN liste_date
@@ -51,7 +51,7 @@ function data_histo_flash($username)
                 COUNT(*) AS ctt
             FROM user_flash uf
             LEFT JOIN villes ON SUBSTRING_INDEX(uf.inv_name, '_', 1) = villes.short_name
-            WHERE user_name = ?
+            WHERE uf.user_name = ? AND uf.inv_name <> ''
             GROUP BY 1, 2
         ),
         compte AS (
@@ -92,7 +92,9 @@ if (empty($datas)) {
                 'data' => [],
                 'pointRadius' => 0,
                 'pointHoverRadius' => 0,
-                'stepped' => true,
+                // Pas de 'stepped' : avec fill 'stack', Chart.js laisse des
+                // trous entre les aires (le bas d'une aire ne suit plus le haut
+                // de celle du dessous).
                 'fill' => 'stack',
             ];
         }

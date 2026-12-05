@@ -17,7 +17,7 @@ connect();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invaders par ville — Invader Mapper</title>
-    <meta name="description" content="Liste des mosaïques d'Invader par ville : nombre d'invaders et score de positionnement.">
+    <meta name="description" content="Liste des mosaïques d'Invader par ville : nombre d'invaders positionnés sur la carte.">
     <link rel="canonical" href="https://invader-mapper.space/liste_position.php">
 
     <!-- Inclure jQuery et DataTables -->
@@ -88,6 +88,15 @@ connect();
         .dataTables_wrapper .dataTables_filter input {
             background-color: #19191e;
         }
+
+        /* Materialize cache les <select> non initialisés : on garde celui de DataTables natif. */
+        .dataTables_wrapper .dataTables_length select {
+            display: inline-block;
+            width: auto;
+            height: 30px;
+            padding: 0 24px 0 8px;
+            border: 1px solid rgba(255, 255, 255, .2);
+        }
         table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > td:first-child:before,
         table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > th:first-child:before {
             background-color: #e0e0e0; /* Grey background */
@@ -129,6 +138,41 @@ connect();
 
         .point-name{
             display: inline-block;
+        }
+
+        /* Noms repliés par ville : la page reste courte sur mobile. */
+        .city-invaders > summary {
+            cursor: pointer;
+            color: #ffa518;
+            font-weight: 700;
+            font-size: 13px;
+            list-style: none;
+        }
+        .city-invaders > summary::-webkit-details-marker { display: none; }
+        .city-invaders > summary::before { content: '\25B8  '; }
+        .city-invaders[open] > summary::before { content: '\25BE  '; }
+        .city-invaders .point-list { margin-top: 6px; }
+        .city-score { white-space: nowrap; text-align: right; font-weight: 700; }
+
+        @media (max-width: 700px) {
+            #scorePosition { font-size: 13px; }
+            .point-name { max-width: none; }
+
+            /* Une ligne par ville : ville + positionnés, puis les noms repliés. */
+            #scorePosition thead { display: none; }
+            #scorePosition, #scorePosition tbody { display: block; width: 100%; }
+            #scorePosition tr {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 2px 10px;
+                padding: 9px 6px;
+                border-bottom: 1px solid rgba(255, 255, 255, .08);
+            }
+            #scorePosition td { display: block; width: auto; padding: 0; border: 0; }
+            #scorePosition td:nth-child(1) { flex: 1 1 auto; font-weight: 700; }
+            #scorePosition td:nth-child(2) { flex: 1 1 100%; order: 3; }
+            #scorePosition td:nth-child(3) { flex: none; order: 2; text-align: right; }
         }
 
         /* Tooltip text */
@@ -188,7 +232,7 @@ connect();
                     <tr>
                         <th>Ville</th>
                         <th>Invaders</th>
-                        <th>Score</th>
+                        <th>Positionnés</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -219,54 +263,50 @@ connect();
             $current_ville = "";
             $total_points = 0;
             $found_points = 0;
-            
+            $names_html = "";
+
+            // Liste des noms repliée : sur mobile, 30 à 100 noms par ville
+            // étiraient chaque ligne sur des dizaines de lignes.
+            $render_names = function ($total, $names) {
+                return '<details class="city-invaders"><summary>' . $total . ' invaders</summary>'
+                    . '<div class="point-list">' . $names . '</div></details>';
+            };
+
             while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
                 $ville = $row["ville"];
                 $inv_name = $row["inv_name"];
                 $image_url = $row["image_url"];
                 $position_status = $row["position_status"];
 
-                // Si la ville change, commencez une nouvelle ligne
+                // Si la ville change, on ferme la ligne précédente.
                 if ($current_ville != $ville) {
                     if ($current_ville != "") {
-                        echo "</td>";
-                        echo "<td>$found_points / $total_points</td>";
-                        echo "</tr>";
+                        echo $render_names($total_points, $names_html);
+                        echo '</td><td class="city-score" data-order="' . $found_points . '">' . $found_points . ' / ' . $total_points . '</td></tr>';
                     }
-                    echo "<tr>";
-                    echo "<td>$ville</td><td>";
+                    echo '<tr><td>' . htmlspecialchars($ville) . '</td><td>';
                     $current_ville = $ville;
                     $total_points = 0;
                     $found_points = 0;
+                    $names_html = "";
                 }
-                
-                // Incrémentez le total des points
-                $total_points++;
 
-                // Incrémentez les points trouvés
+                $total_points++;
                 if ($position_status === "found") {
                     $found_points++;
                 }
 
-                // Affichez le nom du point
-                echo "<div class='point-name $position_status'>$inv_name&#160;";
-                
-                // Affichez l'image du point avec classe 'point-image'
+                $names_html .= "<div class='point-name $position_status'>" . htmlspecialchars($inv_name) . '&#160;';
                 if ($image_url) {
-                    echo "<span class='tooltipimage'><img loading='lazy' src='$image_url' alt='$inv_name' width='100'></span>";
+                    $names_html .= "<span class='tooltipimage'><img loading='lazy' src='" . htmlspecialchars($image_url) . "' alt='" . htmlspecialchars($inv_name) . "' width='100'></span>";
                 }
-                
-                echo "</div>";
-
+                $names_html .= "</div>";
             }
-            
-            echo "</td>";
 
-            // Afficher le total des points trouvés pour la dernière ville
+            // Dernière ville.
             if ($current_ville != "") {
-                echo "</td>";
-                echo "<td>$found_points / $total_points</td>";
-                echo "</tr>";
+                echo $render_names($total_points, $names_html);
+                echo '</td><td class="city-score" data-order="' . $found_points . '">' . $found_points . ' / ' . $total_points . '</td></tr>';
             }
             ?>
 
@@ -287,8 +327,33 @@ connect();
     var userFlashTable;
     $(document).ready(function() {
         userFlashTable = $('#scorePosition').DataTable({
-            responsive: true,
-            dom: 'Bfrtip', // Ajouter 'B' pour les boutons dans le DOM de DataTables
+            responsive: false,
+            pageLength: 25,
+            lengthMenu: [10, 25, 50, 100],
+            columnDefs: [{ targets: 1, orderable: false }], // les noms ne se trient pas
+            dom: 'lfrtip', // pas de boutons d'export sur cette page
+            language: {
+                search: 'Rechercher :',
+                lengthMenu: 'Afficher _MENU_ lignes',
+                info: '_START_ à _END_ sur _TOTAL_ entrées',
+                infoEmpty: 'Aucune entrée',
+                infoFiltered: '(_MAX_ entrées au total)',
+                zeroRecords: 'Aucun résultat',
+                emptyTable: 'Aucune donnée',
+                paginate: { previous: 'Préc.', next: 'Suiv.' }
+            }
+        });
+
+        // Sur grand écran, on garde les noms visibles comme avant.
+        if (window.matchMedia('(min-width: 701px)').matches) {
+            document.querySelectorAll('details.city-invaders').forEach(function (d) { d.open = true; });
+        }
+
+        // DataTables recrée les lignes à chaque tri / page : on rouvre les noms.
+        userFlashTable.on('draw', function () {
+            if (window.matchMedia('(min-width: 701px)').matches) {
+                document.querySelectorAll('details.city-invaders').forEach(function (d) { d.open = true; });
+            }
         });
     });
 

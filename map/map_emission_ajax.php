@@ -636,6 +636,8 @@ error_reporting(E_ALL);
     font-size: 24px;
     font-weight: 400;
     letter-spacing: .5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .invader-popup__tool {
@@ -708,11 +710,19 @@ error_reporting(E_ALL);
     object-fit: cover;
 }
 
+/* Le gros plan officiel est une mosaïque 100x100 : on l'affiche entier et net. */
+.invader-popup .swiper-slide img.is-grosplan {
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: #0f1a22;
+}
+
 .invader-popup .image-caption {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
+    box-sizing: border-box;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -730,6 +740,18 @@ error_reporting(E_ALL);
     padding: 0;
     color: #dbe5eb;
     font-style: normal;
+}
+
+.invader-popup .image-date {
+    flex: none;
+    white-space: nowrap;
+}
+
+/* Les logins longs (emails) débordaient à droite de la photo. */
+.invader-popup .image-credit {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
 }
 
 .invader-popup .swiper-pagination {
@@ -1027,6 +1049,43 @@ error_reporting(E_ALL);
     font-size: 16px;
 }
 
+.photo-zoom__btn--nav {
+    font-size: 24px;
+}
+
+.photo-zoom__count {
+    align-self: center;
+    padding: 0 4px;
+    color: #b9c6d0;
+    font: 700 12px/1 'Nunito', Arial, sans-serif;
+}
+
+.photo-zoom--single .photo-zoom__btn--nav,
+.photo-zoom--single .photo-zoom__count {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .photo-zoom__bar {
+        gap: 6px;
+        padding: 5px;
+    }
+    .photo-zoom__btn {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 360px) {
+    .photo-zoom__btn {
+        width: 36px;
+        height: 36px;
+    }
+    .photo-zoom__count {
+        display: none;
+    }
+}
+
 </style>
 
 <dialog id="photoZoom" class="photo-zoom" aria-label="Photo de l'invader">
@@ -1034,9 +1093,12 @@ error_reporting(E_ALL);
         <img id="photoZoomImg" alt="">
     </div>
     <div class="photo-zoom__bar">
+        <button type="button" class="photo-zoom__btn photo-zoom__btn--nav" onclick="stepPhotoZoom(-1)" aria-label="Photo précédente">&#8249;</button>
         <button type="button" class="photo-zoom__btn" onclick="zoomPhoto(0.714)" aria-label="Zoom arrière">&minus;</button>
         <button type="button" class="photo-zoom__btn" onclick="zoomPhoto(1.4)" aria-label="Zoom avant">+</button>
         <button type="button" class="photo-zoom__btn photo-zoom__btn--reset" onclick="resetPhotoZoom()" aria-label="Ajuster l'image" title="Ajuster"><i class="fa fa-compress" aria-hidden="true"></i></button>
+        <span class="photo-zoom__count" id="photoZoomCount"></span>
+        <button type="button" class="photo-zoom__btn photo-zoom__btn--nav" onclick="stepPhotoZoom(1)" aria-label="Photo suivante">&#8250;</button>
         <button type="button" class="photo-zoom__btn photo-zoom__btn--close" onclick="closePhotoZoom()" aria-label="Fermer">&times;</button>
     </div>
 </dialog>
@@ -1461,24 +1523,34 @@ error_reporting(E_ALL);
             + '<span class="info-value">' + escHtml(value) + '</span></div>';
     }
 
-    // Vignette de la photo (le popup fait ~190 px de haut) : l'original n'est
-    // chargé qu'au zoom.
-    function photoThumbUrl(src) {
+    // Vignette de la photo (le popup fait ~190 px de haut). 480 px suffit sur
+    // un écran normal, 960 px pour les écrans haute densité : le navigateur
+    // choisit via srcset. L'original n'est chargé qu'au zoom.
+    function photoThumbUrl(src, w) {
         var match = String(src).match(/(?:^|\/)(img_invader\/photos\/.*|img\/user_img\/.*)$/);
         if (!match) return src;
-        return '/img_thumb.php?w=480&f=' + encodeURIComponent(match[1]);
+        return '/img_thumb.php?w=' + w + '&f=' + encodeURIComponent(match[1]);
     }
 
     // Galerie construite quand les photos arrivent de invader_photos.php.
     function buildGalleryHtml(images, moreP, name) {
         var gallery = images.map(function (img, i) {
+            var grosplan = /\/grosplan\//.test(img.src);
+            var thumb480 = photoThumbUrl(img.src, 480);
+            var thumb960 = photoThumbUrl(img.src, 960);
+            var srcset = thumb960 !== thumb480
+                ? ' srcset="' + escHtml(thumb480) + ' 480w, ' + escHtml(thumb960) + ' 960w" sizes="320px"'
+                : '';
             return '<div class="swiper-slide">'
                 + '<button type="button" class="photo-zoom-open"'
                 + ' data-src="' + escHtml(img.src) + '"'
                 + ' data-alt="Photo ' + (i + 1) + ' de ' + escHtml(name) + '"'
-                + ' onclick="event.stopPropagation(); openPhotoZoom(this.dataset.src, this.dataset.alt)"'
+                + ' onclick="event.stopPropagation(); openPhotoZoom(this.dataset.src, this.dataset.alt, this)"'
                 + ' title="Agrandir">'
-                + '<img src="' + escHtml(photoThumbUrl(img.src)) + '" alt="Photo ' + (i + 1) + ' de ' + escHtml(name) + '">'
+                + '<img class="' + (grosplan ? 'is-grosplan' : '') + '"'
+                + ' src="' + escHtml(thumb480) + '"'
+                + srcset
+                + ' alt="Photo ' + (i + 1) + ' de ' + escHtml(name) + '">'
                 + '</button>'
                 + '<div class="image-caption">'
                 + (img.date ? '<span class="image-date">' + escHtml(img.date) + '</span>' : '')
@@ -1630,7 +1702,7 @@ error_reporting(E_ALL);
     }
 
 // --- Visionneuse photo : zoom molette / pincement, glisser pour déplacer ---
-var photoZoom = { level: 1, base: 1, minLevel: 1, maxLevel: 4, x: 0, y: 0, pointers: new Map(), startDist: 0, startLevel: 1, dragMoved: false, downX: 0, downY: 0 };
+var photoZoom = { level: 1, base: 1, minLevel: 1, maxLevel: 4, x: 0, y: 0, pointers: new Map(), startDist: 0, startLevel: 1, dragMoved: false, downX: 0, downY: 0, multi: false, list: [], index: 0 };
 
 function applyPhotoZoom() {
     var img = document.getElementById('photoZoomImg');
@@ -1677,19 +1749,57 @@ function zoomPhoto(factor) {
     applyPhotoZoom();
 }
 
-function openPhotoZoom(src, alt) {
+function openPhotoZoom(src, alt, el) {
     var dialog = document.getElementById('photoZoom');
     var img = document.getElementById('photoZoomImg');
     if (!dialog || !img) return;
+
+    // Toutes les photos de la même galerie, pour passer de l'une à l'autre.
+    var list = [];
+    var index = 0;
+    if (el) {
+        var wrapper = el.closest('.swiper-wrapper') || el.closest('.popup-images');
+        if (wrapper) {
+            var buttons = wrapper.querySelectorAll('.photo-zoom-open');
+            for (var i = 0; i < buttons.length; i++) {
+                list.push({ src: buttons[i].dataset.src, alt: buttons[i].dataset.alt });
+                if (buttons[i] === el) index = i;
+            }
+        }
+    }
+    if (!list.length) list = [{ src: src, alt: alt || '' }];
+
+    photoZoom.list = list;
+    photoZoom.index = index;
+    if (!dialog.open) dialog.showModal();
+    showPhotoZoom();
+}
+
+function showPhotoZoom() {
+    var dialog = document.getElementById('photoZoom');
+    var img = document.getElementById('photoZoomImg');
+    if (!dialog || !img) return;
+    var item = photoZoom.list[photoZoom.index] || { src: '', alt: '' };
+
     img.onload = preparePhotoZoom;
-    img.src = src;
-    img.alt = alt || '';
-    img.classList.toggle('photo-zoom__img--pixel', /\/grosplan\//.test(src));
+    img.src = item.src;
+    img.alt = item.alt || '';
+    img.classList.toggle('photo-zoom__img--pixel', /\/grosplan\//.test(item.src));
     photoZoom.base = 1;
     photoZoom.maxLevel = 4;
     resetPhotoZoom();
-    if (!dialog.open) dialog.showModal();
+
+    var single = photoZoom.list.length < 2;
+    dialog.classList.toggle('photo-zoom--single', single);
+    var count = document.getElementById('photoZoomCount');
+    if (count) count.textContent = single ? '' : (photoZoom.index + 1) + ' / ' + photoZoom.list.length;
     if (img.complete) preparePhotoZoom();
+}
+
+function stepPhotoZoom(dir) {
+    if (photoZoom.list.length < 2) return;
+    photoZoom.index = (photoZoom.index + dir + photoZoom.list.length) % photoZoom.list.length;
+    showPhotoZoom();
 }
 
 function closePhotoZoom() {
@@ -1719,7 +1829,7 @@ function initPhotoZoom() {
 
     stage.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
-        stage.setPointerCapture(e.pointerId);
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
         photoZoom.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (photoZoom.pointers.size === 1) {
             photoZoom.dragMoved = false;
@@ -1727,6 +1837,7 @@ function initPhotoZoom() {
             photoZoom.downY = e.clientY;
         }
         if (photoZoom.pointers.size === 2) {
+            photoZoom.multi = true;
             photoZoom.dragMoved = true;
             var pts = Array.from(photoZoom.pointers.values());
             photoZoom.startDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -1759,9 +1870,20 @@ function initPhotoZoom() {
     });
 
     function endPointer(e) {
+        // Glissement horizontal sur une photo non zoomée : photo précédente /
+        // suivante. Au-delà du seuil, le clic de fermeture est déjà neutralisé
+        // par dragMoved.
+        if (photoZoom.pointers.size === 1 && photoZoom.level <= 1 && !photoZoom.multi) {
+            var dx = e.clientX - photoZoom.downX;
+            var dy = e.clientY - photoZoom.downY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                stepPhotoZoom(dx < 0 ? 1 : -1);
+            }
+        }
         photoZoom.pointers.delete(e.pointerId);
         if (photoZoom.pointers.size === 0) {
             photoZoom.startDist = 0;
+            photoZoom.multi = false;
         }
     }
     stage.addEventListener('pointerup', endPointer);
@@ -1769,6 +1891,11 @@ function initPhotoZoom() {
 
     dialog.addEventListener('click', function (e) {
         if (e.target === dialog) closePhotoZoom();
+    });
+
+    dialog.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepPhotoZoom(-1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepPhotoZoom(1); }
     });
 
     dialog.addEventListener('close', function () {
@@ -1779,6 +1906,9 @@ function initPhotoZoom() {
         photoZoom.y = 0;
         photoZoom.pointers.clear();
         photoZoom.startDist = 0;
+        photoZoom.multi = false;
+        photoZoom.list = [];
+        photoZoom.index = 0;
     });
 }
 
