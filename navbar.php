@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
 
-<script src="js/fuzzy-logo.js"></script>
+<script src="/js/fuzzy-logo.js"></script>
 
 <style>
     /* Pour le logo du site sur les petits écrans */
@@ -110,7 +110,6 @@
    <!--  </div> -->
 </nav>
 
-<script src="js/fuzzy-text.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     // Logo pour grand écran

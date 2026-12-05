@@ -1042,39 +1042,35 @@ function delete_position($inv_name){
 }
 
 
-function get_achievements(){
-    //Récupère les achivements de l'utilisateur
+// Tous les badges, avec la date d'obtention de l'utilisateur connecté (NULL si non obtenu)
+function get_badges_utilisateur(){
     try {
         $pdo = connect();
-        $query = "
-        SELECT 
-            u.login, ub.date_obtention, b.nom_badge,b.description,b.icone,lower(b.niveau) as niveau
-        FROM users as u
-        JOIN user_badges as ub ON (u.id = ub.id_user)
-        JOIN badges as b ON (ub.id_badge = b.id_badge)
-        WHERE u.login = ?
-        ORDER BY ub.date_obtention DESC, b.id_badge DESC
-        ";
-        
-        $stmt = $pdo->prepare($query);
-        $stmt->execute([$_SESSION['login_name'] ?? '']);
-        
-        // Récupère tous les résultats dans un tableau associatif
-        $achievements = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
-        return [
-            'success' => true,
-            'data' => $achievements,
-            'count' => count($achievements)
-        ];
-        
+        $stmt = $pdo->prepare("
+        SELECT b.id_badge, b.nom_badge, b.description, b.icone,
+               LOWER(b.niveau) AS niveau, ub.date_obtention
+        FROM badges AS b
+        LEFT JOIN user_badges AS ub
+               ON ub.id_badge = b.id_badge
+              AND ub.id_user = (SELECT id FROM users WHERE login = ?)
+        -- Le badge 1 (Avant-Gardiste) est secret : visible et compté seulement par ceux qui l'ont.
+        WHERE b.id_badge <> 1 OR ub.date_obtention IS NOT NULL
+        ORDER BY (ub.date_obtention IS NULL), ub.date_obtention DESC, b.id_badge
+        ");
+        $stmt->execute([$_SESSION['login_user'] ?? '']);
+        $badges = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $obtenus = 0;
+        foreach ($badges as $badge) {
+            if (!empty($badge['date_obtention'])) {
+                $obtenus++;
+            }
+        }
+
+        return ['success' => true, 'data' => $badges, 'obtenus' => $obtenus];
+
     } catch (PDOException $e) {
-        return [
-            'success' => false,
-            'error' => $e->getMessage(),
-            'data' => [],
-            'count' => 0
-        ];
+        return ['success' => false, 'error' => $e->getMessage(), 'data' => [], 'obtenus' => 0];
     }
 }
 

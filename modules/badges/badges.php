@@ -8,8 +8,24 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 connect();
 
+// La session peut avoir expiré alors que le cookie "remember_token" est encore valide.
+restore_session_from_cookie();
+if (empty($_SESSION['login_user'])) {
+    header('Location: /adherent.php');
+    exit();
+}
 
-$achievements = get_achievements();
+$badges = get_badges_utilisateur();
+$total = count($badges['data']);
+$obtenus = $badges['obtenus'];
+$pourcentage = $total > 0 ? round($obtenus / $total * 100) : 0;
+
+$libelles_niveaux = [
+    'standard' => 'Standard',
+    'bronze'   => 'Bronze',
+    'silver'   => 'Argent',
+    'gold'     => 'Or',
+];
 
 ?>
 
@@ -20,530 +36,464 @@ $achievements = get_achievements();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mes badges</title>
 
-    <!-- Inclure jQuery et DataTables -->
+    <!-- Materialize est requis par navbar.php (classes + sidenav mobile) -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <!-- Inclure Materialize CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
-    <!-- Compiled and minified JavaScript -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
     <style>
         body {
-            background-color: #1a1a1a;
-            color: #f0f0f0;
-            font-family: sans-serif;
+            background-color: #181c1f;
+            color: #e0e0e0;
             margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            perspective: 1000px; /* Perspective pour les petites cartes si on ajoute des effets 3D au survol */
         }
 
-        h3 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-family: 'Tiny5', Arial, sans-serif;
+        .badges-page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 16px 8px;
         }
 
-        .card-gallery {
+        .badges-head {
             display: flex;
             flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-            padding: 20px;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px 16px;
+            margin-bottom: 12px;
         }
 
-        .achievement-card {
-            width: 150px;
-            height: 150px;
-            background-color: #333;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            position: relative;
-            transform-style: preserve-3d;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        .badges-head h3 {
+            margin: 0;
         }
 
-        .achievement-card:hover {
-            transform: translateY(-5px) scale(1.05);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        .badges-count {
+            font-size: 15px;
+            color: #9fb2c0;
         }
 
-        .card-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            border-radius: 10px;
+        .badges-count strong {
+            color: #ffa518;
+            font-weight: 700;
+        }
+
+        .badges-progress {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, .08);
             overflow: hidden;
-            background-color: inherit; 
+            margin-bottom: 26px;
         }
-        
-        .card-face {
-            position: absolute;
-            width: 100%;
+
+        .badges-progress span {
+            display: block;
             height: 100%;
-            backface-visibility: hidden;
+            border-radius: 3px;
+            background: #ffa518;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+            gap: 10px;
+            padding-bottom: 32px;
+        }
+
+        /* Chaque niveau a sa teinte et son dégradé iridescent */
+        .tier-standard { --tier: 127, 143, 156; --holo: linear-gradient(120deg, #6f8494, #a9bccb 25%, #e2ebf1 50%, #8fa3b2 75%, #6f8494); }
+        .tier-bronze   { --tier: 214, 140, 86;  --holo: linear-gradient(120deg, #b06a35, #d99362 25%, #f7d9bd 50%, #c47c46 75%, #b06a35); }
+        .tier-silver   { --tier: 224, 232, 238; --holo: linear-gradient(120deg, #a9b8c4, #e8eff4 25%, #ffffff 50%, #c3cfd9 75%, #a9b8c4); }
+        .tier-gold     { --tier: 255, 196, 80;  --holo: linear-gradient(120deg, #e0910f, #ffc247 25%, #fff3cc 50%, #ffb02e 75%, #e0910f); }
+
+        .badge-card {
+            --card-bg: #192d3b;
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 10px;
-            box-sizing: border-box;
+            gap: 9px;
+            width: 100%;
+            padding: 17px 10px 13px;
+            border: 1.5px solid transparent;
+            border-radius: 12px;
+            background:
+                linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+                var(--holo) border-box;
+            color: inherit;
+            font: inherit;
             text-align: center;
-            border-radius: 10px;
-        }
-
-        .card-logo {
-            width: 60px;
-            height: 60px;
-            background-color: rgba(255,255,255,0.1);
-            border-radius: 50%;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        .card-title {
-            font-size: 15px;
-            font-weight: bold;
-            font-family: 'Tiny5', Arial, sans-serif;
-        }
-        
-        .gold-border .card-inner {
-            border: 4px solid #ffd700;
-            box-shadow: 0 0 15px #ffd700, inset 0 0 10px rgba(255, 215, 0, 0.5);
-        }
-
-        .silver-border .card-inner {
-            border: 4px solid #c0c0c0;
-            box-shadow: 0 0 15px #c0c0c0, inset 0 0 10px rgba(192, 192, 192, 0.5);
-        }
-
-        .bronze-border .card-inner {
-            border: 4px solid #cd7f32;
-        }
-        
-        
-        .standard-border .card-inner {
-             border: 4px solid #adcae6;
-        }
-
-        .glass-shine .card-inner::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(
-                to right bottom,
-                rgba(255,255,255,0.3) 0%,
-                rgba(255,255,255,0.1) 30%,
-                transparent 50%
-            );
-            transform: rotate(45deg);
-            transition: opacity 0.3s;
-            opacity: 0.7;
-            pointer-events: none;
-            border-radius: 10px;
-        }
-         .achievement-card:hover .glass-shine .card-inner::before,
-         .enlarged-card.glass-shine .card-inner::before { /* Appliquer aussi sur la carte agrandie */
-            opacity: 1;
-        }
-
-        .holographic-logo .card-logo {
-            position: relative;
+            cursor: pointer;
+            appearance: none;
             overflow: hidden;
-            background: linear-gradient(135deg, #4f4f4f 25%, #303030 25%, #303030 50%, #4f4f4f 50%, #4f4f4f 75%, #303030 75%, #303030 100%);
-            background-size: 40px 40px;
+            transition: transform .15s ease;
         }
 
-        .holographic-logo .card-logo::before {
+        /* Halo de niveau, allumé par le haut */
+        .badge-card::after {
             content: '';
             position: absolute;
-            top: -50%;
-            left: -100%;
-            width: 50%;
-            height: 200%;
-            background: linear-gradient(
-                to right,
-                rgba(255,255,255,0) 0%,
-                rgba(255,255,255,0.4) 50%,
-                rgba(255,255,255,0) 100%
-            );
-            transform: skewX(-25deg);
-            animation: holographic-shine 4s infinite linear;
-            opacity: 0.8;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(120% 80% at 50% 0%, rgba(var(--tier), .18), transparent 62%);
         }
 
-        @keyframes holographic-shine {
-            0% { left: -100%; }
-            50% { left: 150%; }
-            100% { left: 150%; }
+        /* Reflet iridescent qui balaie la carte au survol */
+        .badge-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, .08) 43%, rgba(255, 214, 140, .16) 47%, rgba(255, 255, 255, .22) 50%, rgba(160, 220, 255, .14) 53%, rgba(255, 255, 255, .08) 57%, transparent 66%);
+            background-size: 240% 100%;
+            background-position: 130% 0;
+            opacity: 0;
+            transition: background-position .7s ease, opacity .2s ease;
         }
 
-        .modal-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw;  /* Utilisation de vw au lieu de % */
-                height: 100vh; /* Utilisation de vh au lieu de % */
-                background-color: rgba(0,0,0,0.85);
-                display: none;
-                align-items: center;
-                justify-content: center;
-                z-index: 1000;
-                perspective: 1500px;
-                box-sizing: border-box;
-                /* Suppression du padding ici */
-            }
-
-        .modal-content {
-                position: fixed; /* Changed from relative */
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                padding: 20px;
-                max-width: 90vw;
-                max-height: 90vh;
-            }
-
-        .enlarged-card {
-            /* Ajuster les dimensions pour être sûr que ça rentre dans la vue */
-            width: clamp(300px, 80vw, 400px);
-            height: clamp(400px, 70vh, 500px);
-            margin: 0 auto; /* Centre horizontalement */
-        }
-        
-        .enlarged-card .card-inner {
-            background-color: #333; /* CHANGEMENT: Fond déplacé ici */
-            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-            flex-grow: 1; /* Pour que card-inner remplisse enlarged-card */
-            /* Les autres propriétés de card-inner (position, width, height 100%, transform-style, border-radius, overflow) 
-               sont héritées ou déjà définies par la classe .card-inner de base */
-        }
-        
-        .enlarged-card .card-face {
-            justify-content: flex-start; /* Aligner le contenu en haut */
-            align-items: stretch; /* Étirer les éléments enfants en largeur */
-            padding: 20px; /* Padding interne réduit */
+        /* Les badges obtenus gardent un reflet au repos : effet foil, sans animation */
+        .badge-card:not(.badge-card--locked)::before {
+            opacity: .3;
+            background-position: 45% 0;
         }
 
-        .enlarged-card .card-logo {
-            width: 80px; /* Taille du logo réduite */
-            height: 80px;
-            font-size: 32px; /* Taille de la police du logo réduite */
-            margin-top: 10px;
-            margin-bottom: 15px; 
-            align-self: center; 
+        .badge-card:hover {
+            --card-bg: #1e3546;
+            transform: translateY(-2px);
         }
-        .enlarged-card .card-title {
-            font-size: 20px; /* Taille du titre réduite */
-            margin-bottom: 15px; 
-            text-align: center; 
+
+        .badge-card:hover::before {
+            opacity: 1;
+            background-position: -30% 0;
         }
-        
-        .enlarged-card .card-description {
-            font-size: 14px; /* Taille de la description réduite */
-            color: #e0e0e0;
-            line-height: 1.5;
-            text-align: justify;
-            width: 100%; 
-            box-sizing: border-box; 
-            max-height: 150px; /* Hauteur max pour la description, ajustée */
+
+        .badge-card:active {
+            transform: translateY(0);
+        }
+
+        .badge-card:focus-visible {
+            outline: 2px solid #ffa518;
+            outline-offset: 2px;
+        }
+
+        .badge-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge-icon {
+            font-size: 34px;
+            line-height: 1;
+            filter: drop-shadow(0 4px 12px rgba(var(--tier), .25));
+        }
+
+        .badge-name {
+            font: 600 13px/1.3 'Nunito', Arial, sans-serif;
+            color: #f2f6f8;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .badge-tier {
+            margin-top: auto;
+            font: 11px 'Nunito', Arial, sans-serif;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: rgba(var(--tier), .85);
+        }
+
+        .badge-card--locked {
+            --holo: linear-gradient(120deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .04));
+        }
+
+        .badge-card--locked::after,
+        .badge-card--locked::before {
+            display: none;
+        }
+
+        .badge-card--locked .badge-icon {
+            filter: grayscale(1);
+            opacity: .35;
+        }
+
+        .badge-card--locked .badge-tier {
+            color: rgba(var(--tier), .45);
+        }
+
+        .badge-card--locked .badge-name {
+            color: #7d8f9c;
+        }
+
+        .badges-message {
+            padding: 20px;
+            border: 1px solid rgba(226, 98, 14, .4);
+            border-radius: 10px;
+            color: #c94f0a;
+            font: 14px 'Nunito', Arial, sans-serif;
+        }
+
+        /* Détail d'un badge */
+        .badge-dialog {
+            width: min(420px, calc(100vw - 32px));
+            max-height: 88vh;
+            padding: 0;
+            border: 1.5px solid transparent;
+            border-radius: 14px;
+            background:
+                linear-gradient(#192d3b, #192d3b) padding-box,
+                var(--holo, linear-gradient(rgba(255, 255, 255, .08), rgba(255, 255, 255, .08))) border-box;
+            color: #e8eef2;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+        }
+
+        .badge-dialog::backdrop {
+            background: rgba(8, 15, 20, .78);
+        }
+
+        .badge-detail {
+            position: relative;
+            padding: 28px 24px 22px;
+            text-align: center;
             overflow-y: auto;
-            padding: 10px; 
-            /* border: 1px dashed red;  Suppression de la bordure de débogage */
-            min-height: 30px; 
         }
 
-        .enlarged-card .card-deblo {
-            font-size: 12px;
-            color: #888;
-            font-style: italic;
-            text-align: center;
-            margin-top: 15px;
-            width: 100%;
-            padding: 5px;
+        .badge-detail__close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #9fb2c0;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
         }
 
-        .enlarged-card .card-date_obt {
-            font-size: 12px;
-            color: #888;
-            font-style: italic;
-            text-align: center;
-            margin-top: 15px;
-            width: 100%;
-            padding: 5px;
+        .badge-detail__close:hover {
+            background: rgba(255, 255, 255, .07);
+            color: #fff;
         }
 
-        .enlarged-card .card-description::-webkit-scrollbar {
-            width: 8px;
-        }
-        .enlarged-card .card-description::-webkit-scrollbar-track {
-            background: rgba(0,0,0,0.2);
-            border-radius: 4px;
-        }
-        .enlarged-card .card-description::-webkit-scrollbar-thumb {
-            background: #666;
-            border-radius: 4px;
-        }
-        .enlarged-card .card-description::-webkit-scrollbar-thumb:hover {
-            background: #888;
+        .badge-detail__close:focus-visible {
+            outline: 2px solid #ffa518;
+            outline-offset: 1px;
         }
 
-        body.modal-open {
-            overflow: hidden; /* Empêche le scroll du body quand le modal est ouvert */
+        .badge-detail__icon {
+            margin-bottom: 14px;
+            font-size: 54px;
+            line-height: 1;
+            filter: drop-shadow(0 6px 18px rgba(var(--tier), .28));
         }
 
+        .badge-detail.is-locked .badge-detail__icon {
+            filter: grayscale(1);
+            opacity: .4;
+        }
+
+        .badge-icon__glyph {
+            font-size: inherit;
+            line-height: 1;
+        }
+
+        .badge-detail__name {
+            margin: 0 0 8px;
+            font: 22px/1.2 'Tiny5', Arial, sans-serif;
+            color: #fff;
+        }
+
+        .badge-detail__tier {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 18px;
+            font: 11px 'Nunito', Arial, sans-serif;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: rgba(var(--tier, 159, 178, 192), .9);
+        }
+
+        .badge-detail__desc {
+            margin: 0 0 18px;
+            font: 15px/1.5 'Nunito', Arial, sans-serif;
+            color: #d3dee5;
+        }
+
+        .badge-detail__cond {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .04);
+            text-align: left;
+        }
+
+        .badge-detail__label {
+            display: block;
+            margin-bottom: 4px;
+            font: 11px 'Nunito', Arial, sans-serif;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: #7f95a4;
+        }
+
+        .badge-detail__cond p {
+            margin: 0;
+            font: 14px/1.45 'Nunito', Arial, sans-serif;
+            color: #c6d2da;
+        }
+
+        .badge-detail__date {
+            margin-top: 16px;
+            font: 13px 'Nunito', Arial, sans-serif;
+            color: #7f95a4;
+        }
+
+        .badge-detail__date.is-earned {
+            color: #ffa518;
+        }
+
+        body:has(dialog[open]) {
+            overflow: hidden;
+        }
+
+        @media (max-width: 400px) {
+            .badges-page {
+                padding: 24px 12px 8px;
+            }
+
+            .badges-head h3 {
+                font-size: 30px;
+            }
+
+            .badge-icon {
+                width: 46px;
+                height: 46px;
+                font-size: 21px;
+            }
+
+            .badge-name {
+                font-size: 12px;
+            }
+        }
     </style>
-
-
 </head>
 <body>
     <?php include_once(__DIR__ . '/../../navbar.php'); ?>
 
-    <h3>Mes badges</h3>
-
-    <div class="card-gallery">
-
-     <?php foreach ($achievements['data'] as $achievement): ?>
-        <?php
-        preg_match("/<div class='message'>(.*?)<\/div>/", $achievement['description'], $message);
-        preg_match("/<div='deblo'>(.*?)<\/div>/", $achievement['description'], $deblo);
-        $message = $message[1] ?? '';
-        $deblo = $deblo[1] ?? '';
-        ?>
-
-        <div class="achievement-card <?= htmlspecialchars($achievement['niveau']) ?>-border glass-shine" 
-             data-title="<?= htmlspecialchars($achievement['nom_badge']) ?>" data-logo="<?= htmlspecialchars($achievement['icone']) ?>" data-tier="<?= htmlspecialchars($achievement['niveau']) ?>"
-             data-description="<?= $message ?>"
-             data-deblo="<?= $deblo ?>"
-             data-date_obt="Obtenu le <?= date('d/m/Y', strtotime($achievement['date_obtention'])) ?>">
-            <div class="card-inner"><div class="card-face"><div class="card-logo"><?= htmlspecialchars($achievement['icone']) ?></div><div class="card-title"><?= htmlspecialchars($achievement['nom_badge']) ?></div></div></div>
+    <main class="badges-page">
+        <div class="badges-head">
+            <h3>Mes badges</h3>
+            <div class="badges-count">
+                <strong><?= $obtenus ?></strong> / <?= $total ?> débloqué<?= $obtenus === 1 ? '' : 's' ?>
+            </div>
         </div>
 
-      <?php endforeach; ?>
-
-    </div>
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal-content" id="modalContent">
-            <!-- Le contenu de .enlarged-card sera injecté ici par JS -->
+        <div class="badges-progress" role="progressbar" aria-valuenow="<?= $obtenus ?>" aria-valuemin="0" aria-valuemax="<?= $total ?>" aria-label="Badges débloqués">
+            <span style="width: <?= $pourcentage ?>%"></span>
         </div>
-    </div>
+
+        <?php if (!$badges['success']): ?>
+            <p class="badges-message">Impossible de charger les badges pour le moment.</p>
+        <?php else: ?>
+            <div class="badges-grid">
+                <?php foreach ($badges['data'] as $badge): ?>
+                    <?php
+                    preg_match("/<div class='message'>(.*?)<\/div>/s", $badge['description'], $message);
+                    preg_match("/<div='deblo'>(.*?)<\/div>/s", $badge['description'], $deblo);
+                    $texte = trim($message[1] ?? '');
+                    $condition = trim($deblo[1] ?? '');
+                    $niveau = $badge['niveau'];
+                    $libelle = $libelles_niveaux[$niveau] ?? ucfirst($niveau);
+                    $obtenu = !empty($badge['date_obtention']);
+                    ?>
+                    <button type="button"
+                            class="badge-card tier-<?= htmlspecialchars($niveau) ?><?= $obtenu ? '' : ' badge-card--locked' ?>"
+                            data-name="<?= htmlspecialchars($badge['nom_badge'], ENT_QUOTES) ?>"
+                            data-icon="<?= htmlspecialchars($badge['icone'], ENT_QUOTES) ?>"
+                            data-tier="<?= htmlspecialchars($niveau, ENT_QUOTES) ?>"
+                            data-label="<?= htmlspecialchars($libelle, ENT_QUOTES) ?>"
+                            data-desc="<?= htmlspecialchars($texte, ENT_QUOTES) ?>"
+                            data-cond="<?= htmlspecialchars($condition, ENT_QUOTES) ?>"
+                            data-date="<?= $obtenu ? date('d/m/Y', strtotime($badge['date_obtention'])) : '' ?>">
+                        <span class="badge-icon" aria-hidden="true"><span class="badge-icon__glyph"><?= htmlspecialchars($badge['icone']) ?></span></span>
+                        <span class="badge-name"><?= htmlspecialchars($badge['nom_badge']) ?></span>
+                        <span class="badge-tier"><?= htmlspecialchars($libelle) ?></span>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </main>
+
+    <dialog class="badge-dialog" id="badgeDialog" aria-labelledby="badgeDetailName">
+        <div class="badge-detail" id="badgeDetail">
+            <button type="button" class="badge-detail__close" id="badgeDetailClose" aria-label="Fermer">&times;</button>
+            <div class="badge-detail__icon" aria-hidden="true"><span class="badge-icon__glyph" id="badgeDetailGlyph"></span></div>
+            <h2 class="badge-detail__name" id="badgeDetailName"></h2>
+            <div class="badge-detail__tier" id="badgeDetailTier"></div>
+            <p class="badge-detail__desc" id="badgeDetailDesc"></p>
+            <div class="badge-detail__cond">
+                <span class="badge-detail__label">Comment l'obtenir</span>
+                <p id="badgeDetailCond"></p>
+            </div>
+            <div class="badge-detail__date" id="badgeDetailDate"></div>
+        </div>
+    </dialog>
 
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const cards = document.querySelectorAll('.achievement-card');
-        const modalOverlay = document.getElementById('modalOverlay');
-        const modalContent = document.getElementById('modalContent');
-        let activeEnlargedCardInner = null; // Référence à l'élément .card-inner de la carte agrandie
+    (function () {
+        var dialog = document.getElementById('badgeDialog');
+        var detail = document.getElementById('badgeDetail');
+        var glyph = document.getElementById('badgeDetailGlyph');
+        var name = document.getElementById('badgeDetailName');
+        var tier = document.getElementById('badgeDetailTier');
+        var desc = document.getElementById('badgeDetailDesc');
+        var cond = document.getElementById('badgeDetailCond');
+        var date = document.getElementById('badgeDetailDate');
 
-        cards.forEach(card => {
-            card.addEventListener('click', () => {
-                showModal(card);
+        function openBadge(card) {
+            var d = card.dataset;
+            var obtenu = d.date !== '';
+
+            dialog.className = 'badge-dialog tier-' + d.tier;
+            detail.className = 'badge-detail' + (obtenu ? '' : ' is-locked');
+            glyph.textContent = d.icon;
+            name.textContent = d.name;
+            tier.textContent = d.label;
+            desc.textContent = d.desc;
+            cond.textContent = d.cond || 'Condition non renseignée.';
+            date.textContent = obtenu ? 'Obtenu le ' + d.date : 'Pas encore débloqué';
+            date.className = 'badge-detail__date' + (obtenu ? ' is-earned' : '');
+
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        }
+
+        document.querySelectorAll('.badge-card').forEach(function (card) {
+            card.addEventListener('click', function () {
+                openBadge(card);
             });
         });
 
-        function showModal(originalCard) {
-            // Créer le conteneur externe pour la carte agrandie
-            const enlargedCardContainer = document.createElement('div');
-            // Copier les classes de la carte originale (pour les bordures, effets, etc.)
-            enlargedCardContainer.className = originalCard.className; 
-            enlargedCardContainer.classList.add('enlarged-card'); // Ajouter la classe spécifique à la carte agrandie
-            enlargedCardContainer.classList.remove('achievement-card'); // Retirer la classe de la petite carte
-
-            // Cloner la structure interne de la carte (.card-inner et son contenu)
-            const cardInnerClone = originalCard.querySelector('.card-inner').cloneNode(true);
-            const cardFaceClone = cardInnerClone.querySelector('.card-face');
-            cardFaceClone.innerHTML = ''; // Vider la face pour la reconstruire avec plus de détails
-
-            // Récupérer les données de la carte originale
-            const titleText = originalCard.dataset.title || "Titre de l'accomplissement";
-            const logoChar = originalCard.dataset.logo || "❓";
-            const descriptionText = originalCard.dataset.description || "Aucune description disponible.";
-            
-            // console.log("Description récupérée:", descriptionText); // Débogage
-
-            // Créer et ajouter le logo
-            const logoEl = document.createElement('div');
-            logoEl.className = 'card-logo'; // Utilise les styles de .enlarged-card .card-logo
-            logoEl.textContent = logoChar;
-            cardFaceClone.appendChild(logoEl);
-
-            // Créer et ajouter le titre
-            const titleEl = document.createElement('div');
-            titleEl.className = 'card-title'; // Utilise les styles de .enlarged-card .card-title
-            titleEl.textContent = titleText;
-            cardFaceClone.appendChild(titleEl);
-
-            // Créer et ajouter la description
-            const descriptionEl = document.createElement('div');
-            descriptionEl.className = 'card-description'; // Utilise les styles de .enlarged-card .card-description
-            descriptionEl.textContent = descriptionText;
-            cardFaceClone.appendChild(descriptionEl);
-
-            const debloText = originalCard.dataset.deblo;
-            if (debloText) {
-                const debloEl = document.createElement('div');
-                debloEl.className = 'card-deblo';
-                debloEl.textContent = debloText;
-                cardFaceClone.appendChild(debloEl);
-            }
-
-            const date_obtText = originalCard.dataset.date_obt;
-            if (date_obtText) {
-                const date_obtEl = document.createElement('div');
-                date_obtEl.className = 'card-date_obt';
-                date_obtEl.textContent = date_obtText;
-                cardFaceClone.appendChild(date_obtEl);
-            }
-            
-            // Ajouter le .card-inner cloné et modifié au conteneur .enlarged-card
-            enlargedCardContainer.appendChild(cardInnerClone);
-            
-            // Vider le contenu précédent du modal et ajouter la nouvelle carte agrandie
-            modalContent.innerHTML = ''; 
-            modalContent.appendChild(enlargedCardContainer);
-            
-            // Garder une référence à .card-inner pour la manipulation 3D
-            activeEnlargedCardInner = cardInnerClone; 
-
-            // Afficher le modal
-            modalOverlay.style.display = 'flex';
-            document.body.classList.add('modal-open');
-
-            modalContent.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
-
-            // Configurer la manipulation 3D pour le nouvel .card-inner
-            if (activeEnlargedCardInner) {
-                setup3DManipulation(activeEnlargedCardInner);
-            }
-        }
-
-        modalOverlay.addEventListener('click', (event) => {
-            // Fermer le modal si on clique sur l'overlay (en dehors de modalContent)
-            if (event.target === modalOverlay) {
-                closeModal();
-            }
+        document.getElementById('badgeDetailClose').addEventListener('click', function () {
+            dialog.close();
         });
 
-        function closeModal() {
-            modalOverlay.style.display = 'none';
-            document.body.classList.remove('modal-open');
-            if (activeEnlargedCardInner) {
-                // Réinitialiser la transformation pour éviter les sauts lors de la prochaine ouverture
-                activeEnlargedCardInner.style.transform = 'rotateX(0deg) rotateY(0deg)'; 
-                activeEnlargedCardInner = null;
+        // Un clic sur le fond ferme, un clic dans la carte non.
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) {
+                dialog.close();
             }
-            modalContent.innerHTML = ''; // Vider le contenu du modal
-        }
-
-        function setup3DManipulation(cardInnerElement) {
-            let isDragging = false;
-            let startX, startY;
-            let currentRotateX = 0, currentRotateY = 0; 
-
-            // Cible pour les événements de souris/toucher: modalContent ou cardInnerElement lui-même
-            // Utiliser modalContent peut être plus simple pour la capture, mais s'assurer que la logique de drag ne s'applique qu'à la carte
-            const dragTarget = cardInnerElement; // Ou modalContent si on gère bien les cibles
-
-            function handleDragStart(clientX, clientY) {
-                isDragging = true;
-                startX = clientX;
-                startY = clientY;
-                // Lire les rotations actuelles depuis le style pour continuer à partir de là
-                const existingTransform = cardInnerElement.style.transform;
-                const matchX = existingTransform.match(/rotateX\(([^d]*)deg\)/);
-                const matchY = existingTransform.match(/rotateY\(([^d]*)deg\)/);
-                currentRotateX = matchX ? parseFloat(matchX[1]) : 0;
-                currentRotateY = matchY ? parseFloat(matchY[1]) : 0;
-                cardInnerElement.style.transition = 'none'; // Désactiver la transition pendant le drag
-            }
-
-            function handleDragMove(clientX, clientY) {
-                if (!isDragging) return;
-                const deltaX = clientX - startX;
-                const deltaY = clientY - startY;
-                const sensitivity = 10; // Ajuster pour la sensibilité de la rotation
-                
-                let newRotateY = currentRotateY + (deltaX / sensitivity);
-                let newRotateX = currentRotateX - (deltaY / sensitivity); // Inverser pour un mouvement naturel
-                
-                // Limiter l'angle de rotation pour éviter que la carte ne se retourne complètement ou ne devienne illisible
-                newRotateX = Math.max(-60, Math.min(60, newRotateX)); // Limite pour X
-                newRotateY = Math.max(-60, Math.min(60, newRotateY)); // Limite pour Y
-
-                cardInnerElement.style.transform = `rotateX(${newRotateX}deg) rotateY(${newRotateY}deg)`;
-            }
-
-            function handleDragEnd() {
-                if (!isDragging) return;
-                isDragging = false;
-                cardInnerElement.style.transition = 'transform 0.2s ease-out'; // Rétablir la transition pour un effet lisse
-                // Les valeurs currentRotateX/Y sont déjà à jour grâce à la lecture au début du drag
-            }
-            
-            // Nettoyer les anciens écouteurs pour éviter les duplications si setup3DManipulation est appelé plusieurs fois
-            // sur des éléments qui pourraient persister d'une manière ou d'une autre (même si ici on recrée la carte)
-            dragTarget.onmousedown = null;
-            document.onmousemove = null; 
-            document.onmouseup = null;
-            dragTarget.ontouchstart = null;
-            dragTarget.ontouchmove = null;
-            dragTarget.ontouchend = null;
-
-            // Attacher les nouveaux écouteurs
-            dragTarget.onmousedown = (event) => {
-                event.preventDefault(); // Empêcher la sélection de texte pendant le drag
-                handleDragStart(event.clientX, event.clientY);
-            };
-            document.onmousemove = (event) => { // Écouter sur document pour un drag plus fluide même si la souris sort de l'élément
-                if (isDragging) { // Appliquer le mouvement seulement si le drag a commencé sur la cible
-                    handleDragMove(event.clientX, event.clientY);
-                }
-            };
-            document.onmouseup = () => { // Écouter sur document pour terminer le drag même si la souris est relâchée ailleurs
-                if (isDragging) {
-                    handleDragEnd();
-                }
-            };
-            
-            dragTarget.ontouchstart = (event) => {
-                // event.preventDefault(); // Peut empêcher le scroll sur la description si elle est scrollable. À tester.
-                if (event.touches.length === 1) { // Gérer un seul doigt pour la rotation
-                    const touch = event.touches[0];
-                    handleDragStart(touch.clientX, touch.clientY);
-                }
-            };
-            dragTarget.ontouchmove = (event) => {
-                if (!isDragging || event.touches.length !== 1) return;
-                event.preventDefault(); // Important pour empêcher le scroll de la page pendant la rotation sur mobile
-                const touch = event.touches[0];
-                handleDragMove(touch.clientX, touch.clientY);
-            };
-            dragTarget.ontouchend = () => {
-                if (isDragging) {
-                    handleDragEnd();
-                }
-            };
-        }
-    });
+        });
+    })();
     </script>
 
-<br>
+    <?php include_once(__DIR__ . '/../../footer.php'); ?>
 </body>
-
-<?php include_once(__DIR__ . '/../../footer.php'); ?>
-
 </html>
