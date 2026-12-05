@@ -19,9 +19,26 @@
     }
 
     #fuzzy-logo-small {
-      display: block;
-      max-width: 200px;
+      display: inline-block;
+      vertical-align: middle;
+      max-width: 100%;
       height: auto;
+    }
+
+    /* Logo mobile : centré sur la barre, menu burger calé à gauche.
+       .hide-on-large n'existe pas dans Materialize, d'où le media query. */
+    @media only screen and (max-width: 992px) {
+      .hide-on-large {
+        position: relative;
+        width: 100%;
+      }
+
+      .hide-on-large > a:first-child {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+      }
     }
 
     .nav-wrapper{
@@ -86,7 +103,7 @@
     </div>
 
     <div class="hide-on-large" style="display: flex; justify-content: center; align-items: center;">
-      <a href="#" data-target="mobile-nav" class="sidenav-trigger" style="margin:5px;"><i class="fa fa-bars white-text fa-lg"></i></a>
+      <a href="#" data-target="mobile-nav" class="sidenav-trigger" style="margin: 0;"><i class="fa fa-bars white-text fa-lg"></i></a>
 
       <a href="#" data-target="mobile-nav" class="sidenav-trigger" style="max-width: 260px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
         <canvas id="fuzzy-logo-small"></canvas>
