@@ -1793,6 +1793,7 @@ function openUploadModal(invaderName) {
     // Reset du formulaire
     document.getElementById('uploadForm').reset();
     document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('submitBtn').textContent = 'Envoyer';
     document.getElementById('submitBtn').setAttribute('disabled', '');
     
     var instance = M.Modal.getInstance(modal);
@@ -1824,104 +1825,142 @@ function removeImage() {
 
 
 
-// Fonction pour redimensionner l'image
-async function compressImage(file) {
-    // Création d'un canvas pour le redimensionnement
-    const maxWidth = 1200; // Largeur max souhaitée
-    const maxHeight = 1200; // Hauteur max souhaitée
+// Redimensionne et compresse l'image avant l'envoi : ~500-700 Ko au lieu de
+// plusieurs Mo, en gardant 2500 px de côté pour le zoom. Retourne un JPEG
+// (lisible partout) ; si le navigateur n'y arrive pas, on renvoie l'original.
+async function compressImage(file, maxSide = 2500, quality = 0.85) {
+    const isHeic = /heic|heif/i.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+    if (!isHeic && file.size <= 300 * 1024) {
+        return file;
+    }
 
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                let width = img.width;
-                let height = img.height;
+    return new Promise(function (resolve) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        var settled = false;
 
-                // Calcul des nouvelles dimensions
-                if (width > height) {
-                    if (width > maxWidth) {
-                        height *= maxWidth / width;
-                        width = maxWidth;
-                    }
-                } else {
-                    if (height > maxHeight) {
-                        width *= maxHeight / height;
-                        height = maxHeight;
-                    }
+        function finish(result) {
+            if (settled) return;
+            settled = true;
+            URL.revokeObjectURL(url);
+            resolve(result);
+        }
+
+        // Fichier que le navigateur ne sait pas décoder : on envoie l'original.
+        var timer = setTimeout(function () { finish(file); }, 15000);
+
+        img.onload = function () {
+            clearTimeout(timer);
+            try {
+                var width = img.naturalWidth || img.width;
+                var height = img.naturalHeight || img.height;
+                if (width > height && width > maxSide) {
+                    height = Math.round(height * maxSide / width);
+                    width = maxSide;
+                } else if (height >= width && height > maxSide) {
+                    width = Math.round(width * maxSide / height);
+                    height = maxSide;
                 }
 
-                const canvas = document.createElement('canvas');
+                var canvas = document.createElement('canvas');
                 canvas.width = width;
                 canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
 
-                // Conversion en WebP si possible, sinon JPEG
-                if (canvas.toBlob) {
-                    canvas.toBlob((blob) => {
-                        resolve(new File([blob], file.name, {
-                            type: 'image/webp',
-                            lastModified: Date.now()
-                        }));
-                    }, 'image/webp', 0.85); // Qualité 0.85
-                }
-            };
-            img.src = e.target.result;
+                canvas.toBlob(function (blob) {
+                    if (!blob) { finish(file); return; }
+                    var name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+                    finish(new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }));
+                }, 'image/jpeg', quality);
+            } catch (e) {
+                finish(file);
+            }
         };
-        reader.readAsDataURL(file);
+        img.onerror = function () {
+            clearTimeout(timer);
+            finish(file);
+        };
+        img.src = url;
     });
+}
+
+// Met à jour le bouton du modal pendant la préparation puis l'envoi.
+function setUploadStatus(text, disabled) {
+    var btn = document.getElementById('submitBtn');
+    if (!btn) return;
+    btn.textContent = text;
+    if (disabled) {
+        btn.classList.add('disabled');
+        btn.setAttribute('disabled', '');
+    } else {
+        btn.classList.remove('disabled');
+        btn.removeAttribute('disabled');
+    }
 }
 
 // Soumission du formulaire
 async function submitPhoto() {
-    const invaderName = document.getElementById('uploadModal').getAttribute('data-invader');
-    const formData = new FormData();
-    
+    var original = document.getElementById('photoInput').files[0];
+    if (!original) return;
+    var invaderName = document.getElementById('uploadModal').getAttribute('data-invader');
+
+    setUploadStatus('Préparation…', true);
+    M.toast({html: 'Préparation de la photo…', classes: 'blue'});
+
+    var file = original;
+    try {
+        file = await compressImage(original);
+    } catch (e) {
+        console.error('Compression impossible, envoi de l\'original', e);
+    }
+
+    var formData = new FormData();
     formData.append('invader', invaderName);
-    formData.append('photo', document.getElementById('photoInput').files[0]);
+    formData.append('photo', file);
     formData.append('showCredit', document.getElementById('creditCheck').checked ? 1 : 0);
     formData.append('csrf_token', CSRF_TOKEN);
 
-    // Afficher un toast "en cours"
-    M.toast({html: 'Envoi en cours...', classes: 'blue'});
+    setUploadStatus('Envoi 0 %', true);
 
-    fetch('/modules/user_images/ajax_save_user_image.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => {
-        console.log('Status:', response.status); // Voir le status HTTP
-        return response.text();
-    })
-    .then(text => {
-        console.log('Réponse brute reçue:', text); // Voir la réponse exacte
-        if (!text) {
-            throw new Error('Réponse vide du serveur');
-        }
-        try {
-            return JSON.parse(text);
-        } catch (e) {
-            console.error('Erreur parsing JSON:', e);
-            console.error('Texte reçu:', text);
-            throw e;
-        }
-    })
-    .then(data => {
-        console.log('Données parsées:', data); // Voir les données après parsing
-        if (data.success) {
+    // XHR (et pas fetch) pour afficher la progression sur une connexion lente.
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/modules/user_images/ajax_save_user_image.php');
+    xhr.timeout = 120000;
+
+    xhr.upload.onprogress = function (e) {
+        if (!e.lengthComputable) return;
+        setUploadStatus('Envoi ' + Math.round(e.loaded / e.total * 100) + ' %', true);
+    };
+    xhr.upload.onload = function () {
+        setUploadStatus('Traitement…', true);
+    };
+
+    xhr.onload = function () {
+        var data = null;
+        try { data = JSON.parse(xhr.responseText); } catch (e) { /* réponse non JSON */ }
+        if (xhr.status >= 200 && xhr.status < 300 && data && data.success) {
             M.toast({html: 'Photo envoyée avec succès !', classes: 'green'});
             var instance = M.Modal.getInstance(document.getElementById('uploadModal'));
-            instance.close();
+            if (instance) instance.close();
+            setUploadStatus('Envoyer', true);
         } else {
-            M.toast({html: 'Erreur : ' + data.message, classes: 'red'});
+            var msg = (data && data.message) ? data.message : 'Erreur serveur (HTTP ' + xhr.status + ')';
+            M.toast({html: 'Erreur : ' + msg, classes: 'red', displayLength: 8000});
+            setUploadStatus('Envoyer', false);
         }
-    })
-    .catch(error => {
-        console.error('Erreur:', error);
-        /*M.toast({html: 'Erreur lors de l\'envoi', classes: 'red'});*/
-        M.toast({html: error, classes: 'red'});
-    });
+    };
+
+    xhr.onerror = function () {
+        M.toast({html: 'Connexion perdue pendant l\'envoi. Réessaie.', classes: 'red', displayLength: 8000});
+        setUploadStatus('Envoyer', false);
+    };
+
+    xhr.ontimeout = function () {
+        M.toast({html: 'Délai dépassé. Vérifie ta connexion et réessaie.', classes: 'red', displayLength: 8000});
+        setUploadStatus('Envoyer', false);
+    };
+
+    xhr.send(formData);
 }
 
 

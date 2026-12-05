@@ -31,11 +31,19 @@ try {
         throw new Exception('Données manquantes');
     }
 
+    if ($_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
+        throw new Exception('Envoi incomplet (code ' . (int) $_FILES['photo']['error'] . '). Réessaie.');
+    }
+
+    if ($_FILES['photo']['size'] > 25 * 1024 * 1024) {
+        throw new Exception('Photo trop lourde (25 Mo max).');
+    }
+
     $inv_name = basename($_POST['invader']);
     if (!preg_match('/^[A-Za-z0-9_-]{1,20}$/', $inv_name)) {
         throw new Exception('Nom d\'invader invalide');
     }
-    $credit = isset($_POST['showCredit']) ? 1 : 0;
+    $credit = !empty($_POST['showCredit']) ? 1 : 0;
     $login = $_SESSION['login_user'];
 
     // Récupération de l'id_user
@@ -53,19 +61,11 @@ try {
         throw new Exception('Dossier d\'upload inaccessible');
     }
 
-    $file_extension = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
-    
-    
-    if ($file_extension === 'heic') {
-        throw new Exception('Le format HEIC n\'est pas supporté. Merci de choisir JPEG ou PNG dans les réglages de votre appareil photo.');
-    }
-        
-    
-    
-    
-    $allowed_types = ['jpg', 'jpeg', 'png', 'webp'];
-    if (!in_array($file_extension, $allowed_types)) {
-        throw new Exception('Type de fichier non autorisé');
+    // Type réel du fichier, pas seulement son extension : le client envoie
+    // maintenant un JPEG compressé, même si l'original était un HEIC.
+    $info = @getimagesize($_FILES['photo']['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        throw new Exception('Format non supporté. Choisis une photo JPEG, PNG ou WebP (pas de HEIC).');
     }
 
     // Création d'un nom de fichier unique
@@ -75,15 +75,14 @@ $filepath = $upload_dir . $filename;
     
     // Création de l'image source selon le type
 $source_image = null;
-switch($file_extension) {
-    case 'jpg':
-    case 'jpeg':
+switch($info[2]) {
+    case IMAGETYPE_JPEG:
         $source_image = imagecreatefromjpeg($_FILES['photo']['tmp_name']);
         break;
-    case 'png':
+    case IMAGETYPE_PNG:
         $source_image = imagecreatefrompng($_FILES['photo']['tmp_name']);
         break;
-    case 'webp':
+    case IMAGETYPE_WEBP:
         $source_image = imagecreatefromwebp($_FILES['photo']['tmp_name']);
         break;
 }
@@ -93,7 +92,7 @@ if (!$source_image) {
 }
 
 //pour corriger l'orientation si ca vient d'un smartphone
-if (in_array($file_extension, ['jpg', 'jpeg'])) {
+if ($info[2] === IMAGETYPE_JPEG) {
     $exif = @exif_read_data($_FILES['photo']['tmp_name']);
     if (!empty($exif['Orientation'])) {
         switch ($exif['Orientation']) {
@@ -108,6 +107,25 @@ if (in_array($file_extension, ['jpg', 'jpeg'])) {
                 break;
         }
     }
+}
+
+// Securite : si le client n'a pas compresse (vieux cache, API), on borne
+// quand meme la taille stockee a 2500 px de cote.
+$max_side = 2500;
+$width = imagesx($source_image);
+$height = imagesy($source_image);
+if ($width > $max_side || $height > $max_side) {
+    if ($width >= $height) {
+        $new_width = $max_side;
+        $new_height = (int) round($height * $max_side / $width);
+    } else {
+        $new_height = $max_side;
+        $new_width = (int) round($width * $max_side / $height);
+    }
+    $resized = imagecreatetruecolor($new_width, $new_height);
+    imagecopyresampled($resized, $source_image, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+    imagedestroy($source_image);
+    $source_image = $resized;
 }
 
 
@@ -151,7 +169,13 @@ imagedestroy($source_image);
     ];
 }
 
-// Envoi de la réponse JSON
-echo json_encode($response);
+// Les textes du fichier sont en ISO-8859-1 : json_encode() echoue sur un
+// accent et renvoie false (reponse vide). On convertit le message si besoin.
+$json = json_encode($response);
+if ($json === false) {
+    $response['message'] = mb_convert_encoding($response['message'], 'UTF-8', 'ISO-8859-1');
+    $json = json_encode($response);
+}
+echo $json;
 exit();
 ?>
