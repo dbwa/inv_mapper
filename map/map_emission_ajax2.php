@@ -20,11 +20,6 @@ error_reporting(E_ALL);
 <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js'></script>
 <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css' rel='stylesheet' />
 
-<!-- pour mettre les tile dans le cache du navigateur -->
-<script src="https://unpkg.com/pouchdb@^5.2.0/dist/pouchdb.js"></script>
-<script src="https://unpkg.com/leaflet.tilelayer.pouchdbcached@latest/L.TileLayer.PouchDBCached.js"></script>
-
-
 <!--Plugins pour la geolocalisation-->
 <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-locatecontrol/v0.43.0/L.Control.Locate.min.js'></script>
 <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-locatecontrol/v0.43.0/L.Control.Locate.mapbox.css' rel='stylesheet' />
@@ -34,6 +29,11 @@ error_reporting(E_ALL);
 <!-- Inclure le CSS du plugin Leaflet Search -->
 <link rel="stylesheet" href="./map/searchtool/leaflet-search.css">
 <script src="./map/searchtool/leaflet-search.src.js"></script>
+
+<!-- Fonds de carte vectoriels OpenFreeMap, mêmes styles que la carte principale -->
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
 
 
 <style>
@@ -62,32 +62,47 @@ error_reporting(E_ALL);
 
 
 
-    // Fond de carte
-/*    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        minZoom: 4,
-        maxZoom: 17,
-        attribution: '',
-        zIndex: 0
-        }).addTo(map);*/
+    // Fonds de carte vectoriels OpenFreeMap, mêmes styles que la carte principale.
+    var white_tile = L.maplibreGL({
+        style: 'https://tiles.openfreemap.org/styles/positron',
+    });
 
- var white_tile =  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTODB</a>',
-            subdomains: 'abcd',
-            minZoom: 4,
-            maxZoom: 20,
-            zIndex: 0
-    }).addTo(map);;
+    var regular_tile = L.maplibreGL({
+        style: 'https://tiles.openfreemap.org/styles/bright',
+    });
 
+    var background_tiles = {
+        "White tiles": white_tile,
+        "OpenStreetMap": regular_tile
+    };
 
-var regular_tile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTODB</a>',
-            subdomains: 'abcd',
-            minZoom: 4,
-            maxZoom: 20,
-            zIndex: 0
-    }).addTo(map);
+    // Même préférence de fond que sur index.php (cookie partagé).
+    function saveMapPreference(layerName) {
+        document.cookie = "mapBackground=" + layerName + ";path=/;max-age=31536000";
+    }
 
-var background_tiles ={ "regular_tile" : regular_tile, "white_tile" : white_tile};
+    function getMapPreference() {
+        var name = "mapBackground=";
+        var decodedCookie = decodeURIComponent(document.cookie);
+        var ca = decodedCookie.split(';');
+        for (var i = 0; i < ca.length; i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') {
+                c = c.substring(1);
+            }
+            if (c.indexOf(name) == 0) {
+                return c.substring(name.length, c.length);
+            }
+        }
+        return "White tiles";
+    }
+
+    var savedBackground = getMapPreference();
+    (background_tiles[savedBackground] || white_tile).addTo(map);
+
+    map.on('baselayerchange', function(e) {
+        saveMapPreference(e.name);
+    });
 
 
     function click_to_detruit(inv_name) {
