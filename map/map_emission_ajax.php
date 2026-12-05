@@ -2290,7 +2290,7 @@ async function submitPhoto() {
 
 
 
-    var attrib = map.attributionControl.addAttribution('Carte d\'invasion; v0.4.1 2026');
+    var attrib = map.attributionControl.addAttribution('Carte d\'invasion; v0.5.1 2026');
     
     map.on('popupclose', function(e) {
         e.popup.options.autoPan = true;

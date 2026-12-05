@@ -346,7 +346,7 @@ var greenIcon = new LeafIcon({iconUrl: 'img/icon-active_green_64.png'}),
                enableHighAccuracy: true
       }}).addTo(map);
 
-    var attrib = map.attributionControl.addAttribution('Carte d\'invasion, v0.4.1 2025');
+    var attrib = map.attributionControl.addAttribution('Carte d\'invasion, v0.5.1 2026');
 
 
 var controlSearch = new L.Control.Search({

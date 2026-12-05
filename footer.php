@@ -39,7 +39,7 @@
         <!-- Bas de page avec l'année et le nom du projet -->
         <div class="row">
             <div class="col s12 center-align">
-                <p class="grey-text text-lighten-4">v0.4.1 © <script>document.write(new Date().getFullYear());</script> Invader Mapper</p>
+                <p class="grey-text text-lighten-4">v0.5.1 © <script>document.write(new Date().getFullYear());</script> Invader Mapper</p>
                 <?php if (!empty($photo_credit)): ?>
                 <p style="color:#7c838a;font-size:11px;margin:-8px 0 0">Photo : <a href="https://www.pexels.com/photo/2603464/" target="_blank" rel="noopener" style="color:#7c838a;text-decoration:none">Aleksandar Pasaric</a> / Pexels</p>
                 <?php endif; ?>

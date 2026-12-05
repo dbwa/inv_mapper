@@ -184,7 +184,7 @@ if (isset($_GET['lng'])) $lng = $_GET['lng'];
 <div class="col-md-12 text-center">
 <p>
 
-v0.3.1 <script>document.write(new Date().getFullYear());</script> Invader Mapper
+v0.5.1 <script>document.write(new Date().getFullYear());</script> Invader Mapper
 
 </p>
 </div>

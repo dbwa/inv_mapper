@@ -280,21 +280,15 @@
             return;
         }
 
-        if (game.wave === 'digits') {
-            // Le "404" descend droit vers la terre.
-            const drop = H * 0.022 * dt;
-            alive.forEach(i => { i.y += drop; });
+        const speed = 24 + game.level * 14 + (game.total - alive.length) * 2.2;
+        const dx = speed * dt * game.dir;
+        const minX = Math.min(...alive.map(i => i.x));
+        const maxX = Math.max(...alive.map(i => i.x + i.w));
+        if ((game.dir > 0 && maxX + dx > W - 10) || (game.dir < 0 && minX + dx < 10)) {
+            game.dir *= -1;
+            alive.forEach(i => { i.y += 7 * S; });
         } else {
-            const speed = 26 + game.level * 7 + (game.total - alive.length) * 2.2;
-            const dx = speed * dt * game.dir;
-            const minX = Math.min(...alive.map(i => i.x));
-            const maxX = Math.max(...alive.map(i => i.x + i.w));
-            if ((game.dir > 0 && maxX + dx > W - 10) || (game.dir < 0 && minX + dx < 10)) {
-                game.dir *= -1;
-                alive.forEach(i => { i.y += 7 * S; });
-            } else {
-                alive.forEach(i => { i.x += dx; });
-            }
+            alive.forEach(i => { i.x += dx; });
         }
 
         game.bullets.forEach(b => {
