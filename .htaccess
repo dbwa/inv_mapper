@@ -24,3 +24,20 @@ RewriteRule .*\.(.*|jpg|jpeg|gif|png|bmp|tiff|avi|mpeg|mpg|wma|mov|zip|rar|exe|m
 ErrorDocument 404 /404.html
 # DO NOT REMOVE THIS LINE AND THE LINES ABOVE VGViBazcVL:ERRORPAGEID
 
+# Dossiers techniques : jamais servis par HTTP. Le cron les lit sur disque,
+# bloquer HTTP ne le casse pas. Les scripts Python contiennent des identifiants
+# MySQL : ils ne doivent pas etre telechargeables.
+RewriteRule ^(scripts|sql|wfs|test_holo|cache|iss/cache)(/|$) - [R=404,L]
+
+# Fichiers de developpement, documentation et sauvegardes.
+# Attention : ne pas inclure "txt" ici, robots.txt doit rester servi.
+RewriteRule \.(md|py|sh|log|sql|bak|ini|swp)$ - [NC,R=404,L]
+
+# Masquer la version de PHP (X-Powered-By: PHP/x.y.z) pour eviter le
+# fingerprinting par les scanners de vulnerabilites.
+# NOTE : simple obfuscation - la vraie protection reste de faire tourner
+# une version de PHP patchee (>= 8.4.27 : CVE-2026-109618 / CVE-2026-109619).
+<IfModule mod_headers>
+    Header unset X-Powered-By
+</IfModule>
+

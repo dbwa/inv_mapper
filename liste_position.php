@@ -16,7 +16,9 @@ connect();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>État de positionnement des invaders par ville</title>
+    <title>Invaders par ville — Invader Mapper</title>
+    <meta name="description" content="Liste des mosaïques d'Invader par ville : nombre d'invaders et score de positionnement.">
+    <link rel="canonical" href="https://invader-mapper.space/liste_position.php">
 
     <!-- Inclure jQuery et DataTables -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>

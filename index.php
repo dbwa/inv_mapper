@@ -18,14 +18,26 @@ error_reporting(E_ALL);
 <html lang="fr">
 
 <head>
-    <meta name="robots" content="noindex">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="description" content="">
     <meta name="author" content="dbwa">
 
-    <title>Carte d'invasion</title>
+    <title>Invader Mapper — carte des mosaïques d'Invader</title>
+    <meta name="description" content="Carte non officielle des mosaïques d'Invader : repérez les invaders à flasher, suivez vos flashes et consultez les positions par ville.">
+    <link rel="canonical" href="https://invader-mapper.space/">
+
+    <!-- Aperçu lors d'un partage (réseaux sociaux, messageries) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Invader Mapper">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Invader Mapper — carte des mosaïques d'Invader">
+    <meta property="og:description" content="Carte non officielle des mosaïques d'Invader : repérez les invaders à flasher, suivez vos flashes et consultez les positions par ville.">
+    <meta property="og:url" content="https://invader-mapper.space/">
+    <meta property="og:image" content="https://invader-mapper.space/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -303,8 +315,11 @@ if (isset($_GET['lng'])) $lng = $_GET['lng'];
 <div class="img_bg" style="background-image: url(https://images.pexels.com/photos/2603464/pexels-photo-2603464.jpeg?auto=compress&cs=tinysrgb&dpr=3&h=750&w=1260); background-position: 50% 0px;" data-stellar-background-ratio="0.5">
 <div id="vertical-center">
 <div class="row align-items-center justify-content-center text-center vertical-center">
-<h2 class="heading">Bienvenue sur Invader Mapper</h2>
-<p><a href="adherent.php" class="smoothscroll btn btn-outline-white px-5 py-3">Se connecter</a></p>
+<div style="display:inline-block;background:rgba(24,28,31,0.8);padding:24px 28px;border-radius:8px">
+<h1 class="heading" style="margin:0 0 12px">Bienvenue sur Invader Mapper</h1>
+<p style="color:#e0e0e0;max-width:600px;margin:0">Retrouvez les mosaïques d'Invader sur une carte interactive : celles que vous avez flashées, celles qui ont été détruites et celles qu'il reste à trouver. Créez un compte pour enregistrer votre progression.</p>
+</div>
+<p style="margin-top:24px"><a href="adherent.php" class="smoothscroll btn btn-outline-white px-5 py-3">Se connecter</a></p>
 <p><a href="register.php" class="smoothscroll btn btn-outline-white px-5 py-3" style="opacity:0.7;"><small>Créer un compte</small></a></p>
 </div>
 </div>

@@ -1,0 +1,36 @@
+# Invader Mapper — https://invader-mapper.space/
+
+User-agent: *
+Allow: /
+
+# Pages réservées aux membres ou utilitaires
+Disallow: /adherent.php
+Disallow: /register.php
+Disallow: /settings.php
+Disallow: /logout.php
+Disallow: /stats.php
+Disallow: /stats2.php
+Disallow: /index2.php
+Disallow: /index_dev.php
+
+# Endpoints et dossiers techniques
+Disallow: /api/
+Disallow: /maj_click/
+Disallow: /modules/
+Disallow: /map/
+Disallow: /graphs/
+Disallow: /redirect/
+Disallow: /scripts/
+Disallow: /sql/
+Disallow: /wfs/
+Disallow: /test_holo/
+Disallow: /cache/
+Disallow: /iss/
+
+# Photos et vignettes : contenu utilisateur, pas d'indexation
+Disallow: /img_invader/
+Disallow: /img/user_img/
+Disallow: /img_thumb.php
+Disallow: /invader_photos.php
+
+Sitemap: https://invader-mapper.space/sitemap.xml
